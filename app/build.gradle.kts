@@ -15,6 +15,11 @@ android {
         targetSdk = 35
         versionCode = 3
         versionName = "2.1"
+
+        // Só processadores de celular (deixa o APK menor)
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     // Chave fixa: assim cada APK novo instala por cima do anterior sem apagar seus dados.

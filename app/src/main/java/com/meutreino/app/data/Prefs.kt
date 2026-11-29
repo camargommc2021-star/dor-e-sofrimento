@@ -25,6 +25,15 @@ class Prefs(context: Context) {
         _theme.value = mode
     }
 
+    // ---- Peso informado nos ajustes (usado se não houver registro em Corpo) ----
+    private val _userWeight = MutableStateFlow(sp.getFloat(K_WEIGHT, 0f).toDouble())
+    val userWeight: StateFlow<Double> = _userWeight.asStateFlow()
+
+    fun setUserWeight(kg: Double) {
+        sp.edit().putFloat(K_WEIGHT, kg.toFloat()).apply()
+        _userWeight.value = kg
+    }
+
     // ---- Cronômetro de descanso ----
     var restEndAt: Long
         get() = sp.getLong(K_REST_END, 0L)
@@ -74,6 +83,7 @@ class Prefs(context: Context) {
         const val THEME_LIGHT = 2
 
         private const val K_THEME = "theme"
+        private const val K_WEIGHT = "user_weight"
         private const val K_REST_END = "rest_end"
         private const val K_REST_TOTAL = "rest_total"
         private const val K_REST_SESSION = "rest_session"

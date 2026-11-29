@@ -13,8 +13,8 @@ android {
         applicationId = "com.meutreino.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "2.1"
     }
 
     // Chave fixa: assim cada APK novo instala por cima do anterior sem apagar seus dados.
@@ -79,6 +79,9 @@ dependencies {
 
     // Arrastar para reordenar
     implementation("sh.calvin.reorderable:reorderable:2.4.3")
+
+    // Leitura de texto de fotos e PDFs (no próprio celular, sem internet)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 
     // Widget da tela inicial
     implementation("androidx.glance:glance-appwidget:1.1.1")

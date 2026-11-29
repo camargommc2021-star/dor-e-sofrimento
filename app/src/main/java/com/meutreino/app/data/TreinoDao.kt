@@ -174,8 +174,11 @@ interface TreinoDao {
     @Query("UPDATE set_logs SET weight = :weight, reps = :reps WHERE id = :id")
     suspend fun setLogWeightReps(id: Long, weight: Double, reps: Int)
 
-    @Query("UPDATE set_logs SET done = :done WHERE id = :id")
-    suspend fun setLogDone(id: Long, done: Boolean)
+    @Query("UPDATE set_logs SET done = :done, doneAt = :doneAt WHERE id = :id")
+    suspend fun setLogDone(id: Long, done: Boolean, doneAt: Long?)
+
+    @Query("SELECT MAX(doneAt) FROM set_logs WHERE sessionId = :sessionId AND done = 1")
+    suspend fun getLastDoneAt(sessionId: Long): Long?
 
     @Query("DELETE FROM set_logs WHERE id = :id")
     suspend fun deleteSetLogById(id: Long)
@@ -233,6 +236,9 @@ interface TreinoDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertBody(entry: BodyEntry): Long
+
+    @Query("SELECT weight FROM body_entries WHERE weight IS NOT NULL ORDER BY date DESC, id DESC LIMIT 1")
+    fun observeLatestWeight(): Flow<Double?>
 
     @Query("DELETE FROM body_entries WHERE id = :id")
     suspend fun deleteBodyById(id: Long)

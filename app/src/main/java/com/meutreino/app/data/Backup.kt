@@ -74,6 +74,7 @@ object Backup {
                         JSONObject().put("id", it.id).put("sessionId", it.sessionId).put("exerciseId", it.exerciseId)
                             .put("exerciseOrder", it.exerciseOrder).put("setNumber", it.setNumber).put("weight", it.weight)
                             .put("reps", it.reps).put("done", it.done).put("restSeconds", it.restSeconds)
+                            .put("doneAt", it.doneAt ?: JSONObject.NULL)
                     )
                 }
             })
@@ -166,6 +167,7 @@ object Backup {
                 exerciseOrder = it.getInt("exerciseOrder"), setNumber = it.getInt("setNumber"),
                 weight = it.getDouble("weight"), reps = it.getInt("reps"), done = it.getBoolean("done"),
                 restSeconds = it.optInt("restSeconds", 90),
+                doneAt = if (it.has("doneAt")) it.longOrNull("doneAt") else null,
             )
         }
         val body = (root.optJSONArray("body") ?: JSONArray()).objects().map {

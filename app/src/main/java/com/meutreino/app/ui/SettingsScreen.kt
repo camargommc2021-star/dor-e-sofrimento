@@ -37,6 +37,7 @@ fun SettingsScreen(
     val theme by vm.theme.collectAsStateWithLifecycle()
     val reminder by vm.reminder.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
+    val userWeight by vm.userWeight.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.events.collect { snackbar.showSnackbar(it) } }
@@ -80,6 +81,44 @@ fun SettingsScreen(
                                 ) { Text(label) }
                             }
                         }
+                    }
+                }
+            }
+
+            // ---- Perfil ----
+            item(key = "profileTitle") { SectionHeader("Perfil") }
+            item(key = "profile") {
+                var text by remember { mutableStateOf(if (userWeight > 0) userWeight.fmtNum() else "") }
+                AppCard {
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconBubble(Icons.Default.LocalFireDepartment)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Seu peso", style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    "Usado na estimativa de calorias. Se você registrar o peso em Progresso › Corpo, o último registro é usado.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = text,
+                            onValueChange = {
+                                text = sanitizeDecimal(it)
+                                vm.setUserWeight(text.toDecimalOrNull() ?: 0.0)
+                            },
+                            label = { Text("Peso (kg)") },
+                            placeholder = { Text("75") },
+                            singleLine = true,
+                            shape = MaterialTheme.shapes.medium,
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
             }

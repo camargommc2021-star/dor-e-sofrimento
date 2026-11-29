@@ -115,7 +115,7 @@ fun HomeScreen(
                                 val duration = (s.finishedAt ?: s.startedAt) - s.startedAt
                                 Text(
                                     "${relativeDay(Stats.daysSince(s.startedAt)).replaceFirstChar { it.uppercase() }} · " +
-                                        "${formatDuration(duration)} · ${last.setCount} séries · ${last.volume.fmtVolume()}",
+                                        "${formatDuration(duration)} · ≈ ${sessionKcal(s, last.setCount, state.bodyWeight)} kcal · ${last.volume.fmtVolume()}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

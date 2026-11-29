@@ -26,6 +26,7 @@ fun RoutinesScreen(
     onTab: (MainTab) -> Unit,
     onOpenRoutine: (Long) -> Unit,
     onOpenSession: (Long) -> Unit,
+    onImport: () -> Unit,
     vm: RoutinesViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val routines by vm.routines.collectAsStateWithLifecycle()
@@ -52,7 +53,15 @@ fun RoutinesScreen(
             contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(key = "header") { ScreenHeader("Fichas", subtitle = "Seus treinos") }
+            item(key = "header") {
+                ScreenHeader("Fichas", subtitle = "Seus treinos") {
+                    FilledTonalButton(onClick = onImport) {
+                        Icon(Icons.Default.DocumentScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Importar")
+                    }
+                }
+            }
             val list = routines
             if (list != null && list.isEmpty()) {
                 item(key = "empty") {
@@ -61,6 +70,13 @@ fun RoutinesScreen(
                         message = "Toque em \"Nova ficha\" para criar seu Treino A, B, C… e depois adicione os exercícios.",
                         icon = Icons.Default.Assignment,
                     )
+                }
+                item(key = "emptyImport") {
+                    OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.DocumentScanner, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Ou importe de uma foto ou PDF")
+                    }
                 }
             }
             if (list != null) {

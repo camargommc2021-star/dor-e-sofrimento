@@ -112,6 +112,8 @@ data class SetLog(
     val reps: Int,
     val done: Boolean = false,
     val restSeconds: Int = 90,
+    /** Quando a série foi marcada como feita. */
+    val doneAt: Long? = null,
 )
 
 // ---- Resultados de consultas ----

@@ -59,6 +59,7 @@ object AppViewModelProvider {
         initializer { SessionViewModel(repository(), createSavedStateHandle()) }
         initializer { ProgressViewModel(repository()) }
         initializer { SettingsViewModel(repository()) }
+        initializer { ImportViewModel(repository()) }
     }
 }
 
@@ -101,6 +102,7 @@ data class HomeState(
     val trainedDays: Set<LocalDate> = emptySet(),
     val last: SessionSummary? = null,
     val totalWorkouts: Int = 0,
+    val bodyWeight: Double = Stats.DEFAULT_BODY_WEIGHT,
 )
 
 private data class ActiveProgress(val session: WorkoutSession?, val done: Int, val total: Int)
@@ -114,7 +116,7 @@ class HomeViewModel(private val repo: TreinoRepository) : ViewModel() {
     }
 
     val state: StateFlow<HomeState> =
-        combine(activeProgress, routineCards(dao), dao.observeHistory()) { active, cards, history ->
+        combine(activeProgress, routineCards(dao), dao.observeHistory(), repo.bodyWeight) { active, cards, history, weight ->
             val dates = history.map { it.session.startedAt }
             val today = LocalDate.now()
             val weekStart = Stats.weekStart(today)
@@ -134,6 +136,7 @@ class HomeViewModel(private val repo: TreinoRepository) : ViewModel() {
                 trainedDays = dates.map { Stats.toLocalDate(it) }.toSet(),
                 last = history.firstOrNull(),
                 totalWorkouts = history.size,
+                bodyWeight = weight,
             )
         }.asState(this, HomeState())
 
@@ -333,6 +336,16 @@ class SessionViewModel(
     val photos: StateFlow<Map<Long, List<ExercisePhoto>>> = photosByExercise(dao).asState(this, emptyMap())
     val exercises: StateFlow<List<Exercise>> = dao.observeExercises().asState(this, emptyList())
 
+    val bodyWeight: StateFlow<Double> = repo.bodyWeight.asState(this, Stats.DEFAULT_BODY_WEIGHT)
+
+    /** Tempo gasto em cada bloco (ordem → ms). */
+    val groupTimes: StateFlow<Map<Int, Long>> = combine(session.filterNotNull(), groups) { s, gs ->
+        Stats.timePerGroup(
+            s.startedAt,
+            gs.flatMap { g -> g.sets.mapNotNull { set -> set.doneAt?.takeIf { set.done }?.let { g.order to it } } },
+        )
+    }.asState(this, emptyMap())
+
     /** Maior carga já feita em cada exercício ANTES deste treino. */
     val previousMax: StateFlow<Map<Long, Double>> = session.filterNotNull()
         .map { it.startedAt }
@@ -409,7 +422,7 @@ class SessionViewModel(
     }
 
     fun setDone(log: SetLog, done: Boolean, exerciseName: String) {
-        viewModelScope.launch { dao.setLogDone(log.id, done) }
+        viewModelScope.launch { dao.setLogDone(log.id, done, if (done) System.currentTimeMillis() else null) }
         val active = session.value?.finishedAt == null
         if (!done || !active) return
         if (log.restSeconds > 0) RestTimer.start(ctx, log.restSeconds, sessionId)
@@ -483,6 +496,7 @@ class ProgressViewModel(private val repo: TreinoRepository) : ViewModel() {
 
     val history: StateFlow<List<SessionSummary>?> = dao.observeHistory().asState(this, null)
     val body: StateFlow<List<BodyEntry>> = dao.observeBody().asState(this, emptyList())
+    val bodyWeight: StateFlow<Double> = repo.bodyWeight.asState(this, Stats.DEFAULT_BODY_WEIGHT)
 
     /** Volume das últimas 8 semanas (a última é a atual). */
     val weeks: StateFlow<List<WeekBar>> = dao.observeHistory().map { list ->
@@ -509,6 +523,9 @@ class SettingsViewModel(private val repo: TreinoRepository) : ViewModel() {
     private val prefs = repo.prefs
     val theme: StateFlow<Int> = prefs.theme
     val reminder: StateFlow<ReminderConfig> = prefs.reminder
+    val userWeight: StateFlow<Double> = prefs.userWeight
+
+    fun setUserWeight(kg: Double) = prefs.setUserWeight(kg)
 
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
@@ -545,5 +562,138 @@ class SettingsViewModel(private val repo: TreinoRepository) : ViewModel() {
             _busy.value = false
             _events.trySend(msg)
         }
+    }
+}
+
+// ===================== Importar ficha =====================
+
+data class DraftExercise(
+    val key: Int,
+    val name: String,
+    val sets: String,
+    val reps: String,
+    val weight: String,
+    val rest: String,
+    val include: Boolean,
+    val match: Exercise?,
+)
+
+data class DraftRoutine(
+    val key: Int,
+    val name: String,
+    val include: Boolean,
+    val exercises: List<DraftExercise>,
+)
+
+sealed interface ImportStage {
+    data object Idle : ImportStage
+    data object Reading : ImportStage
+    data object Review : ImportStage
+    data class Failed(val message: String) : ImportStage
+}
+
+class ImportViewModel(private val repo: TreinoRepository) : ViewModel() {
+    private val dao = repo.dao
+    private var known: List<Exercise> = emptyList()
+    private var nextKey = 0
+
+    private val _stage = MutableStateFlow<ImportStage>(ImportStage.Idle)
+    val stage: StateFlow<ImportStage> = _stage.asStateFlow()
+
+    private val _drafts = MutableStateFlow<List<DraftRoutine>>(emptyList())
+    val drafts: StateFlow<List<DraftRoutine>> = _drafts.asStateFlow()
+
+    private val _rawText = MutableStateFlow("")
+    val rawText: StateFlow<String> = _rawText.asStateFlow()
+
+    fun readImage(uri: Uri) = read { com.meutreino.app.data.TextReader.readImage(repo.appContext, uri) }
+
+    fun readPdf(uri: Uri) = read { com.meutreino.app.data.TextReader.readPdf(repo.appContext, uri) }
+
+    fun reset() {
+        _stage.value = ImportStage.Idle
+        _drafts.value = emptyList()
+        _rawText.value = ""
+    }
+
+    private fun read(block: suspend () -> List<String>) {
+        viewModelScope.launch {
+            _stage.value = ImportStage.Reading
+            try {
+                known = dao.getAllExercises()
+                val lines = block()
+                _rawText.value = lines.joinToString("\n")
+                val parsed = com.meutreino.app.data.WorkoutParser.parse(lines)
+                if (parsed.isEmpty()) {
+                    _stage.value = ImportStage.Failed(
+                        if (lines.isEmpty()) "Não consegui ler nenhum texto. Tente uma foto mais nítida, reta e bem iluminada."
+                        else "Li o texto, mas não encontrei exercícios. Confira o texto lido abaixo."
+                    )
+                    return@launch
+                }
+                _drafts.value = parsed.map { r ->
+                    DraftRoutine(
+                        key = nextKey++,
+                        name = r.name,
+                        include = true,
+                        exercises = r.exercises.map { e ->
+                            DraftExercise(
+                                key = nextKey++,
+                                name = e.name,
+                                sets = (e.sets ?: 3).toString(),
+                                reps = e.reps ?: "10",
+                                weight = e.weight?.fmtNum() ?: "",
+                                rest = (e.restSeconds ?: 90).toString(),
+                                include = true,
+                                match = com.meutreino.app.data.ExerciseMatcher.bestMatch(e.name, known),
+                            )
+                        },
+                    )
+                }
+                _stage.value = ImportStage.Review
+            } catch (e: Exception) {
+                _stage.value = ImportStage.Failed("Erro ao ler o arquivo: ${e.message ?: e.javaClass.simpleName}")
+            }
+        }
+    }
+
+    fun updateRoutine(key: Int, transform: (DraftRoutine) -> DraftRoutine) {
+        _drafts.value = _drafts.value.map { if (it.key == key) transform(it) else it }
+    }
+
+    fun updateExercise(routineKey: Int, exKey: Int, transform: (DraftExercise) -> DraftExercise) {
+        updateRoutine(routineKey) { r ->
+            r.copy(exercises = r.exercises.map { e ->
+                if (e.key != exKey) e
+                else {
+                    val updated = transform(e)
+                    if (updated.name != e.name) updated.copy(match = com.meutreino.app.data.ExerciseMatcher.bestMatch(updated.name, known))
+                    else updated
+                }
+            })
+        }
+    }
+
+    fun removeExercise(routineKey: Int, exKey: Int) {
+        updateRoutine(routineKey) { r -> r.copy(exercises = r.exercises.filter { it.key != exKey }) }
+    }
+
+    fun confirm(onDone: (Int) -> Unit) {
+        val routines = _drafts.value.filter { it.include }.map { r ->
+            TreinoRepository.ImportRoutine(
+                name = r.name.trim(),
+                exercises = r.exercises.filter { it.include && it.name.isNotBlank() }.map { e ->
+                    TreinoRepository.ImportExercise(
+                        name = e.name.trim(),
+                        existingId = e.match?.id,
+                        sets = e.sets.toIntOrNull() ?: 3,
+                        reps = e.reps.trim(),
+                        weight = e.weight.toDecimalOrNull() ?: 0.0,
+                        restSeconds = e.rest.toIntOrNull() ?: 90,
+                    )
+                },
+            )
+        }
+        viewModelScope.launch { onDone(repo.importRoutines(routines)) }
     }
 }

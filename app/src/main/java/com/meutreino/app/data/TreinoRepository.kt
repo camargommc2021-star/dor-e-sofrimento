@@ -8,6 +8,8 @@ import com.meutreino.app.notify.Reminders
 import com.meutreino.app.notify.RestTimer
 import com.meutreino.app.widget.TreinoWidget
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
 
 data class WidgetInfo(
@@ -25,6 +27,11 @@ class TreinoRepository(
     val prefs: Prefs,
 ) {
     val dao: TreinoDao = db.dao()
+
+    /** Peso corporal para a estimativa de calorias: último registro em Corpo, senão o dos Ajustes, senão 75 kg. */
+    val bodyWeight: Flow<Double> = combine(prefs.userWeight, dao.observeLatestWeight()) { manual, latest ->
+        latest ?: manual.takeIf { it > 0 } ?: Stats.DEFAULT_BODY_WEIGHT
+    }
 
     // ---------------- Treino ----------------
 
@@ -94,7 +101,11 @@ class TreinoRepository(
                 dao.deleteSessionById(sessionId)
             } else {
                 dao.deleteUndoneSets(sessionId)
-                dao.setSessionFinished(sessionId, System.currentTimeMillis())
+                // Se esqueceu de finalizar, o fim vira 1 min depois da última série
+                val now = System.currentTimeMillis()
+                val lastDone = dao.getLastDoneAt(sessionId)
+                val end = if (lastDone != null && now - lastDone > 15 * 60_000L) lastDone + 60_000L else now
+                dao.setSessionFinished(sessionId, end)
             }
         }
         if (prefs.restSessionId == sessionId) RestTimer.cancel(appContext)
@@ -181,6 +192,43 @@ class TreinoRepository(
         dao.deleteExerciseById(exerciseId) // fotos, itens de ficha e séries saem em cascata
         withContext(Dispatchers.IO) { photos.forEach { PhotoStorage.deleteFile(it.path) } }
     }
+
+    // ---------------- Importar ficha ----------------
+
+    data class ImportExercise(
+        val name: String,
+        val existingId: Long?,
+        val sets: Int,
+        val reps: String,
+        val weight: Double,
+        val restSeconds: Int,
+    )
+
+    data class ImportRoutine(val name: String, val exercises: List<ImportExercise>)
+
+    /** Cria as fichas importadas; exercícios novos são cadastrados. Retorna quantas fichas foram criadas. */
+    suspend fun importRoutines(routines: List<ImportRoutine>): Int = db.withTransaction {
+        var created = 0
+        routines.filter { it.exercises.isNotEmpty() }.forEach { r ->
+            val routineId = dao.insertRoutine(Routine(name = r.name.ifBlank { "Treino importado" }, position = dao.nextRoutinePosition()))
+            r.exercises.forEachIndexed { i, ex ->
+                val exerciseId = ex.existingId ?: dao.insertExercise(Exercise(name = ex.name.trim()))
+                dao.insertRoutineExercise(
+                    RoutineExercise(
+                        routineId = routineId,
+                        exerciseId = exerciseId,
+                        position = i,
+                        targetSets = ex.sets.coerceIn(1, 20),
+                        targetReps = ex.reps.ifBlank { "10" },
+                        targetWeight = ex.weight,
+                        restSeconds = ex.restSeconds,
+                    )
+                )
+            }
+            created++
+        }
+        created
+    }.also { refreshWidget() }
 
     // ---------------- Backup ----------------
 

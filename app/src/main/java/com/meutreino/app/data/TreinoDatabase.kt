@@ -17,7 +17,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         SetLog::class,
         BodyEntry::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class TreinoDatabase : RoomDatabase() {
@@ -38,9 +38,16 @@ abstract class TreinoDatabase : RoomDatabase() {
             }
         }
 
+        /** v2 → v3: horário em que cada série foi feita (tempo por exercício). */
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `set_logs` ADD COLUMN `doneAt` INTEGER")
+            }
+        }
+
         fun create(context: Context): TreinoDatabase =
             Room.databaseBuilder(context, TreinoDatabase::class.java, "meu_treino.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         ExerciseLibrary.seed(db)

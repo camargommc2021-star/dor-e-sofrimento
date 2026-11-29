@@ -52,6 +52,40 @@ object Stats {
         return if (idx < 0) items.first() else items[(idx + 1) % items.size]
     }
 
+    const val DEFAULT_BODY_WEIGHT = 75.0
+
+    /**
+     * Gasto calórico estimado de um treino de musculação, pelo método MET
+     * (kcal = MET × peso × horas). O MET sobe com a densidade do treino
+     * (séries por hora): 3,5 leve/moderado, 5 intenso, 6 muito intenso.
+     */
+    fun estimateKcal(durationMs: Long, doneSets: Int, bodyWeightKg: Double): Int {
+        val hours = (durationMs / 3_600_000.0).coerceIn(0.0, 3.0)
+        if (hours <= 0.0 || doneSets == 0) return 0
+        val density = doneSets / hours
+        val met = when {
+            density >= 30 -> 6.0
+            density >= 18 -> 5.0
+            else -> 3.5
+        }
+        return kotlin.math.round(met * bodyWeightKg * hours).toInt()
+    }
+
+    /**
+     * Tempo gasto em cada bloco do treino: o intervalo entre uma série feita e a anterior
+     * (execução + descanso) é contado para o exercício da série. Intervalos acima de 15 min são cortados.
+     */
+    fun timePerGroup(startedAt: Long, doneSets: List<Pair<Int, Long>>): Map<Int, Long> {
+        val result = mutableMapOf<Int, Long>()
+        var prev = startedAt
+        doneSets.sortedBy { it.second }.forEach { (order, at) ->
+            val d = (at - prev).coerceIn(0L, 15 * 60_000L)
+            result[order] = (result[order] ?: 0L) + d
+            prev = at
+        }
+        return result
+    }
+
     /** Incremento sugerido de carga. */
     fun increment(weight: Double): Double = if (weight < 10) 1.0 else 2.5
 }

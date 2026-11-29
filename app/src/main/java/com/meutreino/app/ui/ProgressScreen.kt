@@ -35,6 +35,7 @@ fun ProgressScreen(
     val history by vm.history.collectAsStateWithLifecycle()
     val body by vm.body.collectAsStateWithLifecycle()
     val weeks by vm.weeks.collectAsStateWithLifecycle()
+    val bodyWeight by vm.bodyWeight.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf<BodyEntry?>(null) }
 
@@ -77,7 +78,7 @@ fun ProgressScreen(
 
             if (tab == 0) {
                 val list = history
-                item(key = "summary") { WorkoutSummary(list.orEmpty(), weeks) }
+                item(key = "summary") { WorkoutSummary(list.orEmpty(), weeks, bodyWeight) }
                 if (list != null && list.isEmpty()) {
                     item(key = "empty") {
                         EmptyState(
@@ -89,7 +90,7 @@ fun ProgressScreen(
                 }
                 if (!list.isNullOrEmpty()) item(key = "histTitle") { SectionHeader("Histórico") }
                 items(list.orEmpty(), key = { "s_${it.session.id}" }) { summary ->
-                    SessionCard(summary, onClick = { onOpenSession(summary.session.id) })
+                    SessionCard(summary, bodyWeight, onClick = { onOpenSession(summary.session.id) })
                 }
             } else {
                 item(key = "bodySummary") { BodySummary(body) }
@@ -130,14 +131,14 @@ fun ProgressScreen(
 }
 
 @Composable
-private fun WorkoutSummary(history: List<SessionSummary>, weeks: List<WeekBar>) {
-    val totalVolume = history.sumOf { it.volume }
-    val totalSets = history.sumOf { it.setCount }
+private fun WorkoutSummary(history: List<SessionSummary>, weeks: List<WeekBar>, bodyWeight: Double) {
+    val totalTime = history.sumOf { (it.session.finishedAt ?: it.session.startedAt) - it.session.startedAt }
+    val totalKcal = history.sumOf { sessionKcal(it.session, it.setCount, bodyWeight) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             StatTile("${history.size}", "treinos", Icons.Default.EventAvailable, Modifier.weight(1f))
-            StatTile("$totalSets", "séries", Icons.Default.Repeat, Modifier.weight(1f), accent = MaterialTheme.colorScheme.tertiary)
-            StatTile(totalVolume.fmtVolume(), "no total", Icons.Default.FitnessCenter, Modifier.weight(1f), accent = MaterialTheme.colorScheme.secondary)
+            StatTile(formatDuration(totalTime), "treinando", Icons.Default.Timer, Modifier.weight(1f), accent = MaterialTheme.colorScheme.tertiary)
+            StatTile(totalKcal.toDouble().fmtThousands(), "kcal (estim.)", Icons.Default.LocalFireDepartment, Modifier.weight(1f), accent = Brand.Orange)
         }
         if (weeks.isNotEmpty()) {
             AppCard {
@@ -162,7 +163,7 @@ private fun WorkoutSummary(history: List<SessionSummary>, weeks: List<WeekBar>) 
 }
 
 @Composable
-private fun SessionCard(summary: SessionSummary, onClick: () -> Unit) {
+private fun SessionCard(summary: SessionSummary, bodyWeight: Double, onClick: () -> Unit) {
     val s = summary.session
     val duration = (s.finishedAt ?: s.startedAt) - s.startedAt
     AppCard(onClick = onClick) {
@@ -187,7 +188,7 @@ private fun SessionCard(summary: SessionSummary, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(s.routineName, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${formatTime(s.startedAt)} · ${formatDuration(duration)} · ${summary.setCount} séries",
+                    "${formatTime(s.startedAt)} · ⏱ ${formatDuration(duration)} · 🔥 ≈ ${sessionKcal(s, summary.setCount, bodyWeight)} kcal",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

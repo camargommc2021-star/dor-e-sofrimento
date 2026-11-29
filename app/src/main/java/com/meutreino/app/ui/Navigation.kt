@@ -75,6 +75,7 @@ fun TreinoNavHost(openSessionId: Long?, onSessionOpened: () -> Unit) {
                 onTab = openTab,
                 onOpenRoutine = { nav.navigate("routine/$it") },
                 onOpenSession = openSession,
+                onImport = { nav.navigate("import") },
             )
         }
         composable(MainTab.EXERCISES.route) {
@@ -91,6 +92,9 @@ fun TreinoNavHost(openSessionId: Long?, onSessionOpened: () -> Unit) {
         }
         composable("session/{id}", arguments = idArg) {
             SessionScreen(onBack = back, onOpenExercise = { nav.navigate("exercise/$it") })
+        }
+        composable("import") {
+            ImportScreen(onBack = back, onDone = back)
         }
         composable("settings") {
             SettingsScreen(onBack = back)

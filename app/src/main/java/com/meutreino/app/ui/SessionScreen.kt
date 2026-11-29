@@ -65,6 +65,8 @@ fun SessionScreen(
     val suggestions by vm.suggestions.collectAsStateWithLifecycle()
     val restLeft by vm.restLeft.collectAsStateWithLifecycle()
     val restTotal by vm.restTotal.collectAsStateWithLifecycle()
+    val bodyWeight by vm.bodyWeight.collectAsStateWithLifecycle()
+    val groupTimes by vm.groupTimes.collectAsStateWithLifecycle()
 
     val current = session
     val isActive = current != null && current.finishedAt == null
@@ -83,6 +85,8 @@ fun SessionScreen(
     val total = groups.sumOf { it.sets.size }
     val done = groups.sumOf { g -> g.sets.count { it.done } }
     val volume = groups.sumOf { g -> g.sets.filter { it.done }.sumOf { it.weight * it.reps } }
+    val elapsed = current?.let { (if (isActive) now else (it.finishedAt ?: it.startedAt)) - it.startedAt } ?: 0L
+    val kcal = com.meutreino.app.data.Stats.estimateKcal(elapsed, done, bodyWeight)
 
     Scaffold(
         topBar = {
@@ -90,8 +94,8 @@ fun SessionScreen(
                 AppTopBar(
                     title = current?.routineName ?: "",
                     subtitle = current?.let {
-                        if (isActive) "${formatElapsed(now - it.startedAt)} · $done/$total séries · ${volume.fmtVolume()}"
-                        else "${formatDateTime(it.startedAt)} · ${formatDuration((it.finishedAt ?: it.startedAt) - it.startedAt)}"
+                        if (isActive) "Começou às ${formatTime(it.startedAt)} · $done/$total séries"
+                        else formatDateTime(it.startedAt)
                     },
                     onBack = onBack,
                     actions = {
@@ -131,6 +135,14 @@ fun SessionScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            item(key = "stats") {
+                SessionStats(
+                    elapsed = elapsed,
+                    running = isActive,
+                    kcal = kcal,
+                    volume = volume,
+                )
+            }
             items(groups, key = { it.order }) { group ->
                 val exPhotos = photos[group.exerciseId].orEmpty()
                 ExerciseBlock(
@@ -139,6 +151,7 @@ fun SessionScreen(
                     last = lastTime[group.exerciseId],
                     previousMax = previousMax[group.exerciseId],
                     suggestion = if (isActive) suggestions[group.order] else null,
+                    timeSpent = groupTimes[group.order],
                     editable = isActive,
                     onOpenPhotos = { viewerPhotos = exPhotos },
                     onOpenExercise = { onOpenExercise(group.exerciseId) },
@@ -212,8 +225,10 @@ fun SessionScreen(
     if (showFinish) {
         val text = when {
             done == 0 -> "Nenhuma série foi marcada como feita, então o treino será descartado."
-            done < total -> "$done de $total séries feitas (${volume.fmtVolume()}). As séries não marcadas serão descartadas."
-            else -> "Todas as $total séries feitas, ${volume.fmtVolume()} levantados. Que sofrimento lindo! 🔥"
+            done < total -> "⏱ ${formatDuration(elapsed)} · 🔥 ≈ $kcal kcal · ${volume.fmtVolume()}\n\n" +
+                "$done de $total séries feitas. As séries não marcadas serão descartadas."
+            else -> "⏱ ${formatDuration(elapsed)} · 🔥 ≈ $kcal kcal · ${volume.fmtVolume()}\n\n" +
+                "Todas as $total séries feitas. Que sofrimento lindo!"
         }
         ConfirmDialog(
             title = "Finalizar treino?",
@@ -248,6 +263,7 @@ private fun ExerciseBlock(
     last: LastTime?,
     previousMax: Double?,
     suggestion: Double?,
+    timeSpent: Long?,
     editable: Boolean,
     onOpenPhotos: () -> Unit,
     onOpenExercise: () -> Unit,
@@ -300,6 +316,9 @@ private fun ExerciseBlock(
                             color = if (complete) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                             icon = if (complete) Icons.Default.Check else null,
                         )
+                        if (timeSpent != null && timeSpent > 0) {
+                            Pill(formatShortDuration(timeSpent), color = MaterialTheme.colorScheme.secondary, icon = Icons.Default.Timer)
+                        }
                         if (previousMax != null) {
                             Pill("PR ${previousMax.fmtKg()}", color = Brand.Gold, icon = Icons.Default.EmojiEvents)
                         }
@@ -434,6 +453,32 @@ private fun ExerciseBlock(
                 }
             }
         }
+    }
+}
+
+/** Faixa com tempo, calorias e volume do treino. */
+@Composable
+private fun SessionStats(elapsed: Long, running: Boolean, kcal: Int, volume: Double) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(Brand.Gradient)
+            .padding(vertical = 14.dp, horizontal = 8.dp),
+    ) {
+        StatCell(formatElapsed(elapsed), if (running) "tempo" else "duração", Icons.Default.Timer, Modifier.weight(1f))
+        StatCell("≈ $kcal", "kcal", Icons.Default.LocalFireDepartment, Modifier.weight(1f))
+        StatCell(volume.fmtVolume(), "volume", Icons.Default.FitnessCenter, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun StatCell(value: String, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, contentDescription = null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(18.dp))
+        Spacer(Modifier.height(2.dp))
+        Text(value, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 1)
+        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.8f))
     }
 }
 

@@ -680,6 +680,20 @@ fun Double.fmtThousands(): String = String.format(ptBR, "%,.0f", this)
 fun Double.fmtVolume(): String =
     if (this >= 1000) String.format(ptBR, "%.1f t", this / 1000) else "${fmtThousands()} kg"
 
+/** Calorias estimadas de um treino já finalizado. */
+fun sessionKcal(session: com.meutreino.app.data.WorkoutSession, doneSets: Int, bodyWeight: Double): Int =
+    com.meutreino.app.data.Stats.estimateKcal((session.finishedAt ?: session.startedAt) - session.startedAt, doneSets, bodyWeight)
+
+/** 6 min / 1h05 / 45 s */
+fun formatShortDuration(ms: Long): String {
+    val sec = ms / 1000
+    return when {
+        sec < 60 -> "$sec s"
+        sec < 3600 -> "${sec / 60} min"
+        else -> "%dh%02d".format(sec / 3600, (sec % 3600) / 60)
+    }
+}
+
 fun String.toDecimalOrNull(): Double? = replace(',', '.').toDoubleOrNull()
 
 /** Aceita só dígitos e um separador decimal. */

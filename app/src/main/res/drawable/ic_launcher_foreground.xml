@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Halter simples, centralizado na área segura do ícone adaptativo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,51h40v6h-40z M29,40h6v28h-6z M24,45h5v18h-5z M73,40h6v28h-6z M79,45h5v18h-5z" />
+</vector>

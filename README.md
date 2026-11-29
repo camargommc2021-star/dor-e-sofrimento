@@ -4,13 +4,15 @@ App Android para acompanhar o treino na academia. Funciona offline e guarda tudo
 
 ## O que o app faz
 
-- **Fichas de treino** (Treino A, B, C…) com exercícios, séries, reps, carga e tempo de descanso
-- **Foto do aparelho**: tire com a câmera ou escolha da galeria. Pode ter várias fotos por exercício; toque para ver em tela cheia
-- **Treino em andamento**: carga e reps já vêm preenchidas com o que você fez da última vez. Marque cada série como feita
-- **Cronômetro de descanso**: começa sozinho ao marcar a série e vibra e apita no fim. Tem botões −15s, +15s e Pular
-- **Tela acesa** enquanto o treino está aberto
-- **Histórico** com duração, número de séries e volume (kg levantados)
-- **Evolução por exercício**: gráfico da carga máxima e lista de todas as séries por dia
+- **Início**: próximo treino sugerido (A → B → C), sequência de semanas, calendário dos dias treinados e volume da semana
+- **Fichas** com séries, reps, carga e descanso; arraste para reordenar
+- **Mais de 60 exercícios já cadastrados**, com busca e filtro por grupo muscular
+- **Foto do aparelho** (câmera ou galeria), com zoom por pinça ou toque duplo
+- **Treino em andamento**: carga e reps do último treino já preenchidas, recordes (🏆), sugestão para subir a carga, trocar, adicionar ou remover exercício no meio do treino
+- **Cronômetro de descanso** que continua com o app fechado (notificação com contagem, alarme com som e vibração)
+- **Progresso**: histórico, volume por semana, peso corporal e medidas com gráfico
+- **Lembretes** nos dias de treino, **widget** na tela inicial e **backup** em arquivo (.zip com fotos)
+- Tema escuro com destaque laranja e vermelho (ou claro ou o do sistema)
 
 ## Como rodar no seu celular
 

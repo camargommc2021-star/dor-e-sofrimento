@@ -141,3 +141,34 @@ data class ExerciseSetHistory(
     @Embedded val log: SetLog,
     val startedAt: Long,
 )
+
+/** Registro de peso corporal e medidas (campos vazios = não medido). */
+@Entity(tableName = "body_entries")
+data class BodyEntry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val date: Long,
+    val weight: Double? = null,
+    val bodyFat: Double? = null,
+    val waist: Double? = null,
+    val chest: Double? = null,
+    val arm: Double? = null,
+    val thigh: Double? = null,
+    val notes: String = "",
+)
+
+data class ExerciseMax(
+    val exerciseId: Long,
+    val maxWeight: Double,
+)
+
+data class RoutinePreview(
+    val routineId: Long,
+    val exerciseName: String,
+    val position: Int,
+)
+
+/** Séries feitas na última vez em que o exercício foi treinado. */
+data class LastTime(
+    val date: Long,
+    val sets: List<SetLog>,
+)

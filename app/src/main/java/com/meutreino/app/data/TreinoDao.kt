@@ -2,6 +2,7 @@ package com.meutreino.app.data
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
@@ -47,6 +48,9 @@ interface TreinoDao {
     @Query("SELECT * FROM routines ORDER BY position, id")
     fun observeRoutines(): Flow<List<Routine>>
 
+    @Query("SELECT * FROM routines ORDER BY position, id")
+    suspend fun getRoutines(): List<Routine>
+
     @Query("SELECT * FROM routines WHERE id = :id")
     fun observeRoutine(id: Long): Flow<Routine?>
 
@@ -66,7 +70,14 @@ interface TreinoDao {
     suspend fun nextRoutinePosition(): Int
 
     @Query("SELECT routineId, COUNT(*) AS exerciseCount FROM routine_exercises GROUP BY routineId")
-    fun observeRoutineCounts(): Flow<List<RoutineCount>>
+    suspend fun getRoutineCounts(): List<RoutineCount>
+
+    @Query(
+        "SELECT re.routineId AS routineId, e.name AS exerciseName, re.position AS position " +
+            "FROM routine_exercises re INNER JOIN exercises e ON e.id = re.exerciseId " +
+            "ORDER BY re.routineId, re.position, re.id"
+    )
+    fun observeRoutinePreviews(): Flow<List<RoutinePreview>>
 
     @Query(
         "SELECT re.*, e.name AS exerciseName FROM routine_exercises re " +
@@ -111,6 +122,15 @@ interface TreinoDao {
     @Query("SELECT * FROM sessions WHERE finishedAt IS NULL ORDER BY startedAt DESC LIMIT 1")
     fun observeActiveSession(): Flow<WorkoutSession?>
 
+    @Query("SELECT * FROM sessions WHERE finishedAt IS NULL ORDER BY startedAt DESC LIMIT 1")
+    suspend fun getActiveSession(): WorkoutSession?
+
+    @Query("SELECT * FROM sessions WHERE finishedAt IS NOT NULL ORDER BY startedAt DESC LIMIT 1")
+    suspend fun getLastFinishedSession(): WorkoutSession?
+
+    @Query("SELECT startedAt FROM sessions WHERE finishedAt IS NOT NULL ORDER BY startedAt DESC")
+    suspend fun getFinishedSessionDates(): List<Long>
+
     @Query("SELECT * FROM sessions WHERE id = :id")
     fun observeSession(id: Long): Flow<WorkoutSession?>
 
@@ -151,6 +171,9 @@ interface TreinoDao {
     @Query("UPDATE set_logs SET reps = :reps WHERE id = :id")
     suspend fun setLogReps(id: Long, reps: Int)
 
+    @Query("UPDATE set_logs SET weight = :weight, reps = :reps WHERE id = :id")
+    suspend fun setLogWeightReps(id: Long, weight: Double, reps: Int)
+
     @Query("UPDATE set_logs SET done = :done WHERE id = :id")
     suspend fun setLogDone(id: Long, done: Boolean)
 
@@ -162,6 +185,21 @@ interface TreinoDao {
 
     @Query("SELECT COUNT(*) FROM set_logs WHERE sessionId = :sessionId AND done = 1")
     suspend fun countDoneSets(sessionId: Long): Int
+
+    @Query("SELECT COALESCE(MAX(exerciseOrder), -1) FROM set_logs WHERE sessionId = :sessionId")
+    suspend fun maxExerciseOrder(sessionId: Long): Int
+
+    @Query("SELECT * FROM set_logs WHERE sessionId = :sessionId AND exerciseOrder = :order ORDER BY setNumber")
+    suspend fun getGroupSets(sessionId: Long, order: Int): List<SetLog>
+
+    @Query("UPDATE set_logs SET exerciseId = :exerciseId WHERE sessionId = :sessionId AND exerciseOrder = :order")
+    suspend fun updateGroupExercise(sessionId: Long, order: Int, exerciseId: Long)
+
+    @Query("DELETE FROM set_logs WHERE sessionId = :sessionId AND exerciseOrder = :order")
+    suspend fun deleteGroup(sessionId: Long, order: Int)
+
+    @Query("UPDATE set_logs SET weight = :weight WHERE sessionId = :sessionId AND exerciseOrder = :order AND done = 0")
+    suspend fun setUndoneWeights(sessionId: Long, order: Int, weight: Double)
 
     @Query(
         "SELECT l.*, s.startedAt AS startedAt FROM set_logs l " +
@@ -175,7 +213,53 @@ interface TreinoDao {
         "SELECT l.*, s.startedAt AS startedAt FROM set_logs l " +
             "INNER JOIN sessions s ON s.id = l.sessionId " +
             "WHERE l.exerciseId = :exerciseId AND l.done = 1 AND s.finishedAt IS NOT NULL " +
+            "AND s.startedAt < :before " +
             "ORDER BY s.startedAt DESC, l.setNumber"
     )
-    suspend fun getExerciseHistory(exerciseId: Long): List<ExerciseSetHistory>
+    suspend fun getExerciseHistoryBefore(exerciseId: Long, before: Long): List<ExerciseSetHistory>
+
+    @Query(
+        "SELECT l.exerciseId AS exerciseId, MAX(l.weight) AS maxWeight FROM set_logs l " +
+            "INNER JOIN sessions s ON s.id = l.sessionId " +
+            "WHERE l.done = 1 AND s.finishedAt IS NOT NULL AND s.startedAt < :before " +
+            "GROUP BY l.exerciseId"
+    )
+    fun observeMaxWeightsBefore(before: Long): Flow<List<ExerciseMax>>
+
+    // ---------- Corpo ----------
+
+    @Query("SELECT * FROM body_entries ORDER BY date DESC, id DESC")
+    fun observeBody(): Flow<List<BodyEntry>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertBody(entry: BodyEntry): Long
+
+    @Query("DELETE FROM body_entries WHERE id = :id")
+    suspend fun deleteBodyById(id: Long)
+
+    // ---------- Backup ----------
+
+    @Query("SELECT * FROM exercises") suspend fun getAllExercises(): List<Exercise>
+    @Query("SELECT * FROM exercise_photos") suspend fun getAllPhotos(): List<ExercisePhoto>
+    @Query("SELECT * FROM routines") suspend fun getAllRoutines(): List<Routine>
+    @Query("SELECT * FROM routine_exercises") suspend fun getAllRoutineExercises(): List<RoutineExercise>
+    @Query("SELECT * FROM sessions") suspend fun getAllSessions(): List<WorkoutSession>
+    @Query("SELECT * FROM set_logs") suspend fun getAllSetLogs(): List<SetLog>
+    @Query("SELECT * FROM body_entries") suspend fun getAllBody(): List<BodyEntry>
+
+    @Query("DELETE FROM set_logs") suspend fun deleteAllSetLogs()
+    @Query("DELETE FROM sessions") suspend fun deleteAllSessions()
+    @Query("DELETE FROM routine_exercises") suspend fun deleteAllRoutineExercises()
+    @Query("DELETE FROM routines") suspend fun deleteAllRoutines()
+    @Query("DELETE FROM exercise_photos") suspend fun deleteAllPhotos()
+    @Query("DELETE FROM exercises") suspend fun deleteAllExercises()
+    @Query("DELETE FROM body_entries") suspend fun deleteAllBody()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertExercises(list: List<Exercise>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertPhotos(list: List<ExercisePhoto>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertRoutines(list: List<Routine>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertRoutineExercises(list: List<RoutineExercise>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertSessions(list: List<WorkoutSession>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAllSetLogs(list: List<SetLog>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertBodyEntries(list: List<BodyEntry>)
 }

@@ -8,58 +8,38 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.meutreino.app.data.Exercise
+import com.meutreino.app.data.ExerciseLibrary
+import com.meutreino.app.data.ExercisePhoto
 import com.meutreino.app.data.PhotoStorage
+import java.io.File
 
 @Composable
 fun ExerciseDetailScreen(
@@ -69,12 +49,12 @@ fun ExerciseDetailScreen(
     val exercise by vm.exercise.collectAsStateWithLifecycle()
     val photos by vm.photos.collectAsStateWithLifecycle()
     val history by vm.history.collectAsStateWithLifecycle()
+    val stats by vm.stats.collectAsStateWithLifecycle()
     val savingPhoto by vm.savingPhoto.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var viewerIndex by remember { mutableStateOf<Int?>(null) }
     var showDelete by remember { mutableStateOf(false) }
-    // Guarda o endereço do arquivo da câmera mesmo se a Activity for recriada
     var pendingCameraUri by rememberSaveable { mutableStateOf<String?>(null) }
 
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
@@ -85,8 +65,7 @@ fun ExerciseDetailScreen(
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) vm.addPhoto(uri)
     }
-
-    val openCamera = {
+    val openCamera: () -> Unit = {
         val uri = PhotoStorage.newCameraUri(context)
         pendingCameraUri = uri.toString()
         try {
@@ -96,15 +75,16 @@ fun ExerciseDetailScreen(
             Toast.makeText(context, "Nenhum app de câmera encontrado", Toast.LENGTH_SHORT).show()
         }
     }
-    val openGallery = {
+    val openGallery: () -> Unit = {
         galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(exercise?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onBack) },
+            AppTopBar(
+                title = exercise?.name ?: "",
+                subtitle = exercise?.muscleGroup?.takeIf { it.isNotBlank() },
+                onBack = onBack,
                 actions = {
                     IconButton(onClick = { showDelete = true }) {
                         Icon(Icons.Default.Delete, contentDescription = "Apagar exercício")
@@ -118,50 +98,50 @@ fun ExerciseDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item(key = "photos") {
+                PhotoHero(
+                    photos = photos,
+                    saving = savingPhoto,
+                    onOpen = { viewerIndex = it },
+                    onCamera = openCamera,
+                    onGallery = openGallery,
+                )
+            }
+
+            stats?.let { s ->
+                item(key = "stats") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StatTile(s.maxWeight.fmtKg(), "recorde", Icons.Default.EmojiEvents, Modifier.weight(1f), accent = Brand.Gold)
+                        StatTile(s.best1Rm.fmtNum(), "1RM estimado", Icons.Default.Bolt, Modifier.weight(1f), accent = MaterialTheme.colorScheme.primary)
+                        StatTile("${s.sessions}", if (s.sessions == 1) "treino" else "treinos", Icons.Default.Repeat, Modifier.weight(1f), accent = MaterialTheme.colorScheme.tertiary)
+                    }
+                }
+            }
+
             item(key = "fields") { ExerciseFields(ex, onSave = { n, g, o -> vm.save(n, g, o) }) }
 
-            item(key = "photosTitle") { SectionTitle("Fotos do aparelho") }
-            item(key = "photos") {
-                if (photos.isEmpty() && !savingPhoto) {
-                    Text(
-                        "Tire uma foto do aparelho (e da regulagem, se quiser) para achar fácil na academia.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        itemsIndexed(photos, key = { _, p -> p.id }) { index, photo ->
-                            PhotoThumb(photo.path, 120.dp, onClick = { viewerIndex = index })
+            if (history.size >= 2) {
+                item(key = "chart") {
+                    val values = history.reversed().map { it.maxWeight }.takeLast(20)
+                    AppCard {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Evolução da carga máxima", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "${values.first().fmtKg()} → ${values.last().fmtKg()}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            LineChart(values, Modifier.fillMaxWidth().height(140.dp))
                         }
-                        if (savingPhoto) {
-                            item(key = "saving") {
-                                Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator()
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            item(key = "photoButtons") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = openCamera, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.CameraAlt, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Câmera")
-                    }
-                    OutlinedButton(onClick = openGallery, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.PhotoLibrary, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Galeria")
                     }
                 }
             }
 
-            item(key = "historyTitle") { SectionTitle("Histórico") }
+            item(key = "historyTitle") { SectionHeader("Histórico") }
             if (history.isEmpty()) {
                 item(key = "historyEmpty") {
                     Text(
@@ -171,10 +151,10 @@ fun ExerciseDetailScreen(
                     )
                 }
             }
-            if (history.size >= 2) {
-                item(key = "chart") { ProgressChart(history) }
+            items(history, key = { it.sessionId }) { day ->
+                val isRecord = stats?.maxWeight == day.maxWeight && day.maxWeight > 0
+                HistoryDayRow(day, isRecord)
             }
-            items(history, key = { it.sessionId }) { day -> HistoryDayRow(day) }
         }
     }
 
@@ -201,9 +181,120 @@ fun ExerciseDetailScreen(
     }
 }
 
+/** Foto grande do aparelho no topo (deslize para ver as outras). */
 @Composable
-private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+private fun PhotoHero(
+    photos: List<ExercisePhoto>,
+    saving: Boolean,
+    onOpen: (Int) -> Unit,
+    onCamera: () -> Unit,
+    onGallery: () -> Unit,
+) {
+    Column {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(260.dp)
+                .clip(MaterialTheme.shapes.extraLarge)
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+        ) {
+            if (photos.isEmpty()) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable(onClick = onCamera),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Box(
+                        Modifier
+                            .size(64.dp)
+                            .clip(CircleShape)
+                            .background(Brand.Gradient),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = Color.White)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text("Fotografe o aparelho", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "e a regulagem, para achar fácil na academia",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                val pager = rememberPagerState { photos.size }
+                HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
+                    val photo = photos.getOrNull(page)
+                    if (photo != null) {
+                        AsyncImage(
+                            model = File(photo.path),
+                            contentDescription = "Foto do aparelho",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clickable { onOpen(page) },
+                        )
+                    }
+                }
+                // Sombra embaixo para os indicadores
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f))))
+                )
+                if (photos.size > 1) {
+                    Row(
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        repeat(photos.size) { i ->
+                            Box(
+                                Modifier
+                                    .size(if (i == pager.currentPage) 8.dp else 6.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.White.copy(alpha = if (i == pager.currentPage) 1f else 0.5f))
+                            )
+                        }
+                    }
+                }
+                Text(
+                    "Toque para ampliar",
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(14.dp),
+                )
+            }
+            if (saving) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.4f)),
+                    contentAlignment = Alignment.Center,
+                ) { CircularProgressIndicator(color = Color.White) }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FilledTonalButton(onClick = onCamera, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Default.CameraAlt, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text("Câmera")
+            }
+            FilledTonalButton(onClick = onGallery, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Default.PhotoLibrary, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text("Galeria")
+            }
+        }
+    }
 }
 
 @Composable
@@ -213,101 +304,70 @@ private fun ExerciseFields(exercise: Exercise, onSave: (String, String, String) 
     var notes by remember(exercise.id) { mutableStateOf(exercise.notes) }
     val caps = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-            value = name,
-            onValueChange = {
-                name = it.take(60)
+    AppCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = {
+                    name = it.take(60)
+                    onSave(name, group, notes)
+                },
+                label = { Text("Nome") },
+                isError = name.isBlank(),
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium,
+                keyboardOptions = caps,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text("Grupo muscular", style = MaterialTheme.typography.labelLarge)
+            FlowRowChips(ExerciseLibrary.groups, selected = group) {
+                group = if (group == it) "" else it
                 onSave(name, group, notes)
-            },
-            label = { Text("Nome") },
-            isError = name.isBlank(),
-            singleLine = true,
-            keyboardOptions = caps,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = group,
-            onValueChange = {
-                group = it.take(40)
-                onSave(name, group, notes)
-            },
-            label = { Text("Grupo muscular (opcional)") },
-            singleLine = true,
-            keyboardOptions = caps,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = notes,
-            onValueChange = {
-                notes = it.take(500)
-                onSave(name, group, notes)
-            },
-            label = { Text("Observações (ex.: banco no furo 4)") },
-            minLines = 2,
-            keyboardOptions = caps,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun HistoryDayRow(day: HistoryDay) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(formatShortDate(day.date), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                day.best?.let { best ->
-                    Text("Melhor: ${best.weight.fmtKg()} × ${best.reps}", style = MaterialTheme.typography.bodyMedium)
-                }
             }
-            Text(
-                day.sets.joinToString("  ·  ") { "${it.weight.fmtNum()}×${it.reps}" },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            OutlinedTextField(
+                value = notes,
+                onValueChange = {
+                    notes = it.take(500)
+                    onSave(name, group, notes)
+                },
+                label = { Text("Observações (ex.: banco no furo 4)") },
+                leadingIcon = { Icon(Icons.Default.EditNote, contentDescription = null) },
+                minLines = 2,
+                shape = MaterialTheme.shapes.medium,
+                keyboardOptions = caps,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
 }
 
-/** Gráfico simples da carga máxima por treino (últimos 20). */
 @Composable
-private fun ProgressChart(history: List<HistoryDay>) {
-    val values = history.reversed().map { it.maxWeight }.takeLast(20)
-    if (values.size < 2) return
-    val lineColor = MaterialTheme.colorScheme.primary
-    val baseColor = MaterialTheme.colorScheme.outlineVariant
-
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text("Evolução da carga máxima", style = MaterialTheme.typography.labelLarge)
-            Text(
-                "${values.first().fmtKg()} → ${values.last().fmtKg()}   (recorde: ${values.max().fmtKg()})",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(12.dp))
-            Canvas(
-                Modifier
-                    .fillMaxWidth()
-                    .height(120.dp)
-            ) {
-                val pad = 6.dp.toPx()
-                val minV = values.min()
-                val maxV = values.max()
-                val range = if (maxV - minV > 0) maxV - minV else 1.0
-                val w = size.width - 2 * pad
-                val h = size.height - 2 * pad
-                val stepX = w / (values.size - 1)
-                val points = values.mapIndexed { i, v ->
-                    val ratio = if (maxV == minV) 0.5f else ((v - minV) / range).toFloat()
-                    Offset(pad + i * stepX, pad + (1f - ratio) * h)
+private fun HistoryDayRow(day: HistoryDay, isRecord: Boolean) {
+    AppCard {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.width(56.dp)) {
+                Text(formatShortDate(day.date), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    formatFullDate(day.date).takeLast(4),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    day.best?.let { best ->
+                        Text("${best.weight.fmtKg()} × ${best.reps}", style = MaterialTheme.typography.titleSmall)
+                    }
+                    if (isRecord) {
+                        Spacer(Modifier.width(8.dp))
+                        Pill("Recorde", color = Brand.Gold, icon = Icons.Default.EmojiEvents)
+                    }
                 }
-                drawLine(baseColor, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
-                for (i in 0 until points.size - 1) {
-                    drawLine(lineColor, points[i], points[i + 1], 3.dp.toPx(), cap = StrokeCap.Round)
-                }
-                points.forEach { drawCircle(lineColor, 4.dp.toPx(), it) }
+                Text(
+                    day.sets.joinToString("  ·  ") { "${it.weight.fmtNum()}×${it.reps}" },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

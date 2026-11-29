@@ -13,8 +13,8 @@ android {
         applicationId = "com.meutreino.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
     }
 
     // Chave fixa: assim cada APK novo instala por cima do anterior sem apagar seus dados.
@@ -48,6 +48,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -64,6 +65,7 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
@@ -72,8 +74,14 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
 
-    // Exibição das fotos
+    // Fotos
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // Arrastar para reordenar
+    implementation("sh.calvin.reorderable:reorderable:2.4.3")
+
+    // Widget da tela inicial
+    implementation("androidx.glance:glance-appwidget:1.1.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

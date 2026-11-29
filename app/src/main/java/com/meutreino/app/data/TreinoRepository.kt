@@ -2,53 +2,89 @@ package com.meutreino.app.data
 
 import android.content.Context
 import android.net.Uri
+import androidx.glance.appwidget.updateAll
 import androidx.room.withTransaction
+import com.meutreino.app.notify.Reminders
+import com.meutreino.app.notify.RestTimer
+import com.meutreino.app.widget.TreinoWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Operações que envolvem mais de uma tabela ou arquivos de foto. */
+data class WidgetInfo(
+    val activeRoutine: String?,
+    val nextRoutine: String?,
+    val streakWeeks: Int,
+    val weekCount: Int,
+    val daysSinceLast: Long?,
+)
+
+/** Operações que envolvem mais de uma tabela, arquivos, alarmes ou o widget. */
 class TreinoRepository(
     val appContext: Context,
     private val db: TreinoDatabase,
+    val prefs: Prefs,
 ) {
     val dao: TreinoDao = db.dao()
 
-    /**
-     * Cria um treino a partir de uma ficha. Cada série já vem preenchida com a
-     * carga e as reps do último treino daquele exercício (ou com o planejado na ficha).
-     */
-    suspend fun startSession(routineId: Long): Long = db.withTransaction {
-        val routine = requireNotNull(dao.getRoutine(routineId)) { "Ficha não encontrada" }
-        val entries = dao.getRoutineEntries(routineId)
-        val sessionId = dao.insertSession(
-            WorkoutSession(
-                routineId = routine.id,
-                routineName = routine.name,
-                startedAt = System.currentTimeMillis(),
-            )
-        )
+    // ---------------- Treino ----------------
 
-        val logs = mutableListOf<SetLog>()
-        entries.forEachIndexed { order, entry ->
-            val item = entry.item
-            val previous = lastSessionSets(item.exerciseId)
-            val plannedReps = firstNumber(item.targetReps)
-            for (n in 1..item.targetSets.coerceIn(1, 20)) {
-                val prev = previous.getOrNull(n - 1) ?: previous.lastOrNull()
-                logs += SetLog(
+    /**
+     * Cria um treino a partir de uma ficha. Cada série já vem com a carga e as reps
+     * do último treino daquele exercício (ou com o planejado na ficha).
+     */
+    suspend fun startSession(routineId: Long): Long {
+        val id = db.withTransaction {
+            val routine = requireNotNull(dao.getRoutine(routineId)) { "Ficha não encontrada" }
+            val entries = dao.getRoutineEntries(routineId)
+            val now = System.currentTimeMillis()
+            val sessionId = dao.insertSession(
+                WorkoutSession(routineId = routine.id, routineName = routine.name, startedAt = now)
+            )
+            val logs = mutableListOf<SetLog>()
+            entries.forEachIndexed { order, entry ->
+                val item = entry.item
+                logs += prefilledSets(
                     sessionId = sessionId,
                     exerciseId = item.exerciseId,
-                    exerciseOrder = order,
-                    setNumber = n,
-                    weight = prev?.weight ?: item.targetWeight,
-                    reps = prev?.reps ?: plannedReps,
-                    done = false,
+                    order = order,
+                    count = item.targetSets.coerceIn(1, 20),
+                    plannedReps = firstNumber(item.targetReps),
+                    plannedWeight = item.targetWeight,
                     restSeconds = item.restSeconds,
+                    before = now,
                 )
             }
+            dao.insertSetLogs(logs)
+            sessionId
         }
-        dao.insertSetLogs(logs)
-        sessionId
+        refreshWidget()
+        return id
+    }
+
+    private suspend fun prefilledSets(
+        sessionId: Long,
+        exerciseId: Long,
+        order: Int,
+        count: Int,
+        plannedReps: Int,
+        plannedWeight: Double,
+        restSeconds: Int,
+        before: Long,
+    ): List<SetLog> {
+        val previous = lastTimeBefore(exerciseId, before)?.sets.orEmpty()
+        return (1..count).map { n ->
+            val prev = previous.getOrNull(n - 1) ?: previous.lastOrNull()
+            SetLog(
+                sessionId = sessionId,
+                exerciseId = exerciseId,
+                exerciseOrder = order,
+                setNumber = n,
+                weight = prev?.weight ?: plannedWeight,
+                reps = prev?.reps ?: plannedReps,
+                done = false,
+                restSeconds = restSeconds,
+            )
+        }
     }
 
     /** Finaliza: descarta séries não marcadas. Se nenhuma foi feita, apaga o treino. */
@@ -61,9 +97,73 @@ class TreinoRepository(
                 dao.setSessionFinished(sessionId, System.currentTimeMillis())
             }
         }
+        if (prefs.restSessionId == sessionId) RestTimer.cancel(appContext)
+        refreshWidget()
     }
 
-    suspend fun discardSession(sessionId: Long) = dao.deleteSessionById(sessionId)
+    suspend fun discardSession(sessionId: Long) {
+        dao.deleteSessionById(sessionId)
+        if (prefs.restSessionId == sessionId) RestTimer.cancel(appContext)
+        refreshWidget()
+    }
+
+    suspend fun addExerciseToSession(sessionId: Long, exerciseId: Long) {
+        db.withTransaction {
+            val order = dao.maxExerciseOrder(sessionId) + 1
+            dao.insertSetLogs(
+                prefilledSets(sessionId, exerciseId, order, 3, 10, 0.0, 90, System.currentTimeMillis())
+            )
+        }
+    }
+
+    /** Troca o exercício de um bloco do treino (ex.: aparelho ocupado). */
+    suspend fun swapExercise(sessionId: Long, order: Int, newExerciseId: Long) {
+        db.withTransaction {
+            val sets = dao.getGroupSets(sessionId, order)
+            val previous = lastTimeBefore(newExerciseId, System.currentTimeMillis())?.sets.orEmpty()
+            dao.updateGroupExercise(sessionId, order, newExerciseId)
+            sets.filter { !it.done }.forEach { set ->
+                val prev = previous.getOrNull(set.setNumber - 1) ?: previous.lastOrNull()
+                if (prev != null) dao.setLogWeightReps(set.id, prev.weight, prev.reps)
+            }
+        }
+    }
+
+    suspend fun removeGroup(sessionId: Long, order: Int) = dao.deleteGroup(sessionId, order)
+
+    suspend fun lastTimeBefore(exerciseId: Long, before: Long): LastTime? {
+        val history = dao.getExerciseHistoryBefore(exerciseId, before)
+        val first = history.firstOrNull() ?: return null
+        val sets = history.filter { it.log.sessionId == first.log.sessionId }.map { it.log }
+        return LastTime(first.startedAt, sets)
+    }
+
+    /** Próxima ficha do ciclo (A → B → C → A …), pulando fichas vazias. */
+    suspend fun nextRoutine(): Routine? {
+        val counts = dao.getRoutineCounts().associate { it.routineId to it.exerciseCount }
+        val routines = dao.getRoutines().filter { (counts[it.id] ?: 0) > 0 }
+        val last = dao.getLastFinishedSession()
+        return Stats.nextInCycle(routines) { it.id == last?.routineId }
+    }
+
+    // ---------------- Widget ----------------
+
+    suspend fun widgetInfo(): WidgetInfo {
+        val dates = dao.getFinishedSessionDates()
+        return WidgetInfo(
+            activeRoutine = dao.getActiveSession()?.routineName,
+            nextRoutine = nextRoutine()?.name,
+            streakWeeks = Stats.weekStreak(dates),
+            weekCount = Stats.countThisWeek(dates),
+            daysSinceLast = dates.firstOrNull()?.let { Stats.daysSince(it) },
+        )
+    }
+
+    suspend fun refreshWidget() {
+        runCatching { TreinoWidget().updateAll(appContext) }
+    }
+
+    // ---------------- Fotos ----------------
 
     suspend fun addPhoto(exerciseId: Long, uri: Uri): Boolean {
         val path = PhotoStorage.importPhoto(appContext, uri) ?: return false
@@ -82,10 +182,16 @@ class TreinoRepository(
         withContext(Dispatchers.IO) { photos.forEach { PhotoStorage.deleteFile(it.path) } }
     }
 
-    private suspend fun lastSessionSets(exerciseId: Long): List<SetLog> {
-        val history = dao.getExerciseHistory(exerciseId)
-        val lastSessionId = history.firstOrNull()?.log?.sessionId ?: return emptyList()
-        return history.filter { it.log.sessionId == lastSessionId }.map { it.log }
+    // ---------------- Backup ----------------
+
+    suspend fun exportBackup(uri: Uri): BackupSummary = Backup.export(appContext, dao, uri)
+
+    suspend fun importBackup(uri: Uri): BackupSummary {
+        val summary = Backup.import(appContext, db, uri)
+        RestTimer.cancel(appContext)
+        Reminders.reschedule(appContext)
+        refreshWidget()
+        return summary
     }
 
     private fun firstNumber(text: String): Int =

@@ -608,6 +608,41 @@ class ImportViewModel(private val repo: TreinoRepository) : ViewModel() {
 
     fun readImage(uri: Uri) = read { com.meutreino.app.data.TextReader.readImage(repo.appContext, uri) }
 
+    /** Vários prints de uma vez: o texto de todos é lido em sequência. */
+    fun readImages(uris: List<Uri>) = read { uris.flatMap { com.meutreino.app.data.TextReader.readImage(repo.appContext, it) } }
+
+    /** Arquivo de fichas (.json): já vem estruturado, sem leitura de texto. */
+    fun readFichaFile(uri: Uri) {
+        viewModelScope.launch {
+            _stage.value = ImportStage.Reading
+            try {
+                known = dao.getAllExercises()
+                val parsed = com.meutreino.app.data.FichaFile.read(repo.appContext, uri)
+                _rawText.value = ""
+                if (parsed.isEmpty()) {
+                    _stage.value = ImportStage.Failed("O arquivo não tem fichas.")
+                } else {
+                    showDrafts(parsed)
+                }
+            } catch (e: Exception) {
+                _stage.value = ImportStage.Failed("Este não parece um arquivo de fichas do app (${e.message ?: e.javaClass.simpleName}).")
+            }
+        }
+    }
+
+    /** Preenche séries e reps de todos os exercícios marcados. */
+    fun applyToAll(sets: String, reps: String) {
+        _drafts.value = _drafts.value.map { r ->
+            r.copy(exercises = r.exercises.map { e ->
+                if (!e.include) e
+                else e.copy(
+                    sets = sets.ifBlank { e.sets },
+                    reps = reps.ifBlank { e.reps },
+                )
+            })
+        }
+    }
+
     fun readPdf(uri: Uri) = read { com.meutreino.app.data.TextReader.readPdf(repo.appContext, uri) }
 
     fun reset() {
@@ -631,6 +666,14 @@ class ImportViewModel(private val repo: TreinoRepository) : ViewModel() {
                     )
                     return@launch
                 }
+                showDrafts(parsed)
+            } catch (e: Exception) {
+                _stage.value = ImportStage.Failed("Erro ao ler o arquivo: ${e.message ?: e.javaClass.simpleName}")
+            }
+        }
+    }
+
+    private fun showDrafts(parsed: List<com.meutreino.app.data.ParsedRoutine>) {
                 _drafts.value = parsed.map { r ->
                     DraftRoutine(
                         key = nextKey++,
@@ -651,10 +694,6 @@ class ImportViewModel(private val repo: TreinoRepository) : ViewModel() {
                     )
                 }
                 _stage.value = ImportStage.Review
-            } catch (e: Exception) {
-                _stage.value = ImportStage.Failed("Erro ao ler o arquivo: ${e.message ?: e.javaClass.simpleName}")
-            }
-        }
     }
 
     fun updateRoutine(key: Int, transform: (DraftRoutine) -> DraftRoutine) {

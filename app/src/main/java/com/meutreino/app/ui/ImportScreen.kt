@@ -55,8 +55,11 @@ fun ImportScreen(
         pendingCameraUri = null
         if (ok && uri != null) vm.readImage(Uri.parse(uri))
     }
-    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) vm.readImage(uri)
+    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { uris ->
+        if (uris.isNotEmpty()) vm.readImages(uris)
+    }
+    val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.readFichaFile(uri)
     }
     val pdfLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.readPdf(uri)
@@ -125,6 +128,7 @@ fun ImportScreen(
                 onCamera = openCamera,
                 onGallery = { galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 onPdf = { pdfLauncher.launch(arrayOf("application/pdf")) },
+                onFile = { fileLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) },
             )
             ImportStage.Reading -> Box(
                 Modifier
@@ -182,6 +186,7 @@ fun ImportScreen(
                         )
                     }
                 }
+                item(key = "fillAll") { FillAllCard(onApply = { sets, reps -> vm.applyToAll(sets, reps) }) }
                 items(drafts, key = { it.key }) { routine ->
                     DraftRoutineCard(
                         routine = routine,
@@ -196,8 +201,34 @@ fun ImportScreen(
     }
 }
 
+/** Preenche séries e reps de todos os exercícios de uma vez. */
 @Composable
-private fun SourcePicker(modifier: Modifier, onCamera: () -> Unit, onGallery: () -> Unit, onPdf: () -> Unit) {
+private fun FillAllCard(onApply: (String, String) -> Unit) {
+    var sets by remember { mutableStateOf("3") }
+    var reps by remember { mutableStateOf("15") }
+    AppCard {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Preencher todos", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(56.dp)) {
+                        InlineField(sets, { sets = sanitizeInt(it, 2) }, KeyboardType.Number, TextAlign.Center, big = true)
+                    }
+                    Text("  séries  ×  ", style = MaterialTheme.typography.bodyMedium)
+                    Box(Modifier.width(72.dp)) {
+                        InlineField(reps, { reps = it.take(9) }, KeyboardType.Text, TextAlign.Center, big = true)
+                    }
+                    Text("  reps", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            FilledTonalButton(onClick = { onApply(sets, reps) }) { Text("Aplicar") }
+        }
+    }
+}
+
+@Composable
+private fun SourcePicker(modifier: Modifier, onCamera: () -> Unit, onGallery: () -> Unit, onPdf: () -> Unit, onFile: () -> Unit) {
     LazyColumn(
         modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -216,8 +247,9 @@ private fun SourcePicker(modifier: Modifier, onCamera: () -> Unit, onGallery: ()
             }
         }
         item { SourceButton(Icons.Default.PhotoCamera, "Tirar foto", "Da ficha de papel ou da tela", onCamera) }
-        item { SourceButton(Icons.Default.PhotoLibrary, "Escolher da galeria", "Foto ou print da ficha", onGallery) }
+        item { SourceButton(Icons.Default.PhotoLibrary, "Escolher prints ou fotos", "Até 10 de uma vez (ex.: Treino A, B, C)", onGallery) }
         item { SourceButton(Icons.Default.PictureAsPdf, "Abrir PDF", "Até 10 páginas", onPdf) }
+        item { SourceButton(Icons.Default.Description, "Arquivo de fichas", "Arquivo .json pronto (ex.: enviado por alguém)", onFile) }
         item {
             AppCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

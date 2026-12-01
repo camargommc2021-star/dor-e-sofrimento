@@ -142,6 +142,10 @@ object WorkoutParser {
         """^\s*(?:(?:treino|ficha|dia|day|workout|rotina)\s*[a-z0-9]{0,3}\b.*|[a-e]\s*[-–:).]\s*.{0,40}|(?:segunda|terça|terca|quarta|quinta|sexta|sábado|sabado|domingo)(?:-feira)?\b.*)$""",
         RegexOption.IGNORE_CASE,
     )
+    private val uiNoise = setOf(
+        "iniciar treino", "começar treino", "comecar treino", "treinos", "meus treinos", "voltar",
+        "resumo", "histórico", "historico", "meus resultados", "finalizar", "salvar",
+    )
     private val noiseKeys = listOf(
         "nome", "aluno", "aluna", "professor", "instrutor", "personal", "data", "academia", "objetivo",
         "observa", "obs", "telefone", "validade", "início", "inicio", "frequência", "frequencia", "cref", "assinatura",
@@ -169,9 +173,17 @@ object WorkoutParser {
                 continue
             }
 
-            val parsed = parseExerciseLine(line)
             val list = current()
-            if (parsed == null) continue
+            // Nome que quebrou em duas linhas ("Panturrilha sentado" + "aparelho")
+            val prevEx = list.lastOrNull()
+            if (!hasNumbers && prevEx != null && line.first().isLowerCase() &&
+                prevEx.sets == null && prevEx.reps == null && line.split(' ').size <= 3
+            ) {
+                list[list.lastIndex] = prevEx.copy(name = "${prevEx.name} $line")
+                continue
+            }
+
+            val parsed = parseExerciseLine(line) ?: continue
             // Linha só com números: completa o exercício anterior (tabelas quebradas)
             if (parsed.name.isBlank()) {
                 val prev = list.lastOrNull()
@@ -194,6 +206,7 @@ object WorkoutParser {
 
     private fun isNoise(line: String): Boolean {
         val lower = line.lowercase()
+        if (lower.trim() in uiNoise) return true
         if (noiseKeys.any { lower.startsWith(it) && (lower.contains(':') || lower.length < 25) }) return true
         // Cabeçalho de tabela: "Exercício  Séries  Reps  Carga"
         val stripped = columnWords.replace(lower, "").replace(Regex("[^a-zà-ú]"), "")
@@ -248,13 +261,19 @@ object WorkoutParser {
             weight = m.groupValues[1].replace(',', '.').toDoubleOrNull()
             rest = rest.removeRange(m.range)
         }
-        restMin.find(rest)?.let { m ->
-            restSeconds = m.groupValues[1].replace(',', '.').toDoubleOrNull()?.let { (it * 60).toInt() }
-            rest = rest.removeRange(m.range)
-        }
-        if (restSeconds == null) restSec.find(rest)?.let { m ->
-            restSeconds = m.groupValues[1].toIntOrNull()
-            rest = rest.removeRange(m.range)
+        // Tempo só vira descanso se a linha tiver séries ou a palavra descanso/intervalo;
+        // senão faz parte do nome ("Esteira 5 min", "Prancha 30s").
+        val restContext = sets != null || reps != null ||
+            Regex("(?i)desc|interv|pausa").containsMatchIn(rest)
+        if (restContext) {
+            restMin.find(rest)?.let { m ->
+                restSeconds = m.groupValues[1].replace(',', '.').toDoubleOrNull()?.let { (it * 60).toInt() }
+                rest = rest.removeRange(m.range)
+            }
+            if (restSeconds == null) restSec.find(rest)?.let { m ->
+                restSeconds = m.groupValues[1].toIntOrNull()
+                rest = rest.removeRange(m.range)
+            }
         }
 
         val name = cleanName(rest)
@@ -334,5 +353,42 @@ object ExerciseMatcher {
             }
         }
         return dp[b.length]
+    }
+}
+
+// ===================== Arquivo de fichas (.json) =====================
+
+/**
+ * Formato simples para trocar fichas:
+ * {"app":"dor-e-sofrimento-fichas","routines":[{"name":"Treino A","exercises":[
+ *   {"name":"Supino reto","sets":3,"reps":"15","weight":40,"rest":60}]}]}
+ */
+object FichaFile {
+    suspend fun read(context: Context, uri: Uri): List<ParsedRoutine> = withContext(Dispatchers.IO) {
+        val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+            ?: error("Não foi possível abrir o arquivo")
+        parse(text)
+    }
+
+    fun parse(text: String): List<ParsedRoutine> {
+        val root = org.json.JSONObject(text.trim().removePrefix("\uFEFF"))
+        val routines = root.optJSONArray("routines") ?: error("Arquivo sem fichas")
+        return (0 until routines.length()).map { i ->
+            val r = routines.getJSONObject(i)
+            val exs = r.optJSONArray("exercises") ?: org.json.JSONArray()
+            ParsedRoutine(
+                name = r.optString("name", "Treino ${i + 1}"),
+                exercises = (0 until exs.length()).map { j ->
+                    val e = exs.getJSONObject(j)
+                    ParsedExercise(
+                        name = e.getString("name"),
+                        sets = if (e.has("sets")) e.optInt("sets", 3) else null,
+                        reps = if (e.has("reps")) e.optString("reps") else null,
+                        weight = if (e.has("weight") && !e.isNull("weight")) e.optDouble("weight").takeIf { it > 0 } else null,
+                        restSeconds = if (e.has("rest")) e.optInt("rest", 90) else null,
+                    )
+                },
+            )
+        }.filter { it.exercises.isNotEmpty() }
     }
 }

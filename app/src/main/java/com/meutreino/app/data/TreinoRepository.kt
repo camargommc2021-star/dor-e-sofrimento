@@ -14,6 +14,9 @@ import kotlinx.coroutines.withContext
 
 data class WidgetInfo(
     val activeRoutine: String?,
+    val cycleNumber: Int,
+    val cycleDone: Int,
+    val cycleTotal: Int,
     val nextRoutine: String?,
     val streakWeeks: Int,
     val weekCount: Int,
@@ -149,21 +152,30 @@ class TreinoRepository(
         return LastTime(first.startedAt, sets)
     }
 
-    /** Próxima ficha do ciclo (A → B → C → A …), pulando fichas vazias. */
-    suspend fun nextRoutine(): Routine? {
+    /** Ciclo atual de fichas (só fichas com exercícios). */
+    suspend fun currentCycle(): Pair<List<Routine>, CycleInfo> {
         val counts = dao.getRoutineCounts().associate { it.routineId to it.exerciseCount }
         val routines = dao.getRoutines().filter { (counts[it.id] ?: 0) > 0 }
-        val last = dao.getLastFinishedSession()
-        return Stats.nextInCycle(routines) { it.id == last?.routineId }
+        return routines to Stats.cycle(routines.map { it.id }, dao.getFinishedSessions())
+    }
+
+    /** Próxima ficha: a primeira ainda não concluída no ciclo atual. */
+    suspend fun nextRoutine(): Routine? {
+        val (routines, cycle) = currentCycle()
+        return routines.firstOrNull { it.id == cycle.nextId }
     }
 
     // ---------------- Widget ----------------
 
     suspend fun widgetInfo(): WidgetInfo {
         val dates = dao.getFinishedSessionDates()
+        val (routines, cycle) = currentCycle()
         return WidgetInfo(
             activeRoutine = dao.getActiveSession()?.routineName,
-            nextRoutine = nextRoutine()?.name,
+            cycleNumber = cycle.number,
+            cycleDone = cycle.doneCount,
+            cycleTotal = cycle.total,
+            nextRoutine = routines.firstOrNull { it.id == cycle.nextId }?.name,
             streakWeeks = Stats.weekStreak(dates),
             weekCount = Stats.countThisWeek(dates),
             daysSinceLast = dates.firstOrNull()?.let { Stats.daysSince(it) },
@@ -207,7 +219,7 @@ class TreinoRepository(
     data class ImportRoutine(val name: String, val exercises: List<ImportExercise>)
 
     /** Cria as fichas importadas; exercícios novos são cadastrados. Retorna quantas fichas foram criadas. */
-    suspend fun importRoutines(routines: List<ImportRoutine>): Int = db.withTransaction {
+    suspend fun importRoutines(routines: List<ImportRoutine>, applySeedPhotos: Boolean = true): Int = db.withTransaction {
         var created = 0
         routines.filter { it.exercises.isNotEmpty() }.forEach { r ->
             val routineId = dao.insertRoutine(Routine(name = r.name.ifBlank { "Treino importado" }, position = dao.nextRoutinePosition()))
@@ -228,7 +240,10 @@ class TreinoRepository(
             created++
         }
         created
-    }.also { refreshWidget() }
+    }.also {
+        if (applySeedPhotos) runCatching { Seeder.applyPhotos(appContext, this) }
+        refreshWidget()
+    }
 
     // ---------------- Backup ----------------
 

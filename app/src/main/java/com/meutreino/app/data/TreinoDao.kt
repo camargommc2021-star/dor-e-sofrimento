@@ -131,6 +131,9 @@ interface TreinoDao {
     @Query("SELECT * FROM sessions WHERE finishedAt IS NOT NULL ORDER BY startedAt DESC LIMIT 1")
     suspend fun getLastFinishedSession(): WorkoutSession?
 
+    @Query("SELECT * FROM sessions WHERE finishedAt IS NOT NULL ORDER BY startedAt")
+    suspend fun getFinishedSessions(): List<WorkoutSession>
+
     @Query("SELECT startedAt FROM sessions WHERE finishedAt IS NOT NULL ORDER BY startedAt DESC")
     suspend fun getFinishedSessionDates(): List<Long>
 

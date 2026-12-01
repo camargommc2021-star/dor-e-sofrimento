@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.meutreino.app.TreinoApp
 import com.meutreino.app.data.BodyEntry
+import com.meutreino.app.data.CycleInfo
 import com.meutreino.app.data.Exercise
 import com.meutreino.app.data.ExercisePhoto
 import com.meutreino.app.data.LastTime
@@ -87,6 +88,13 @@ private fun routineCards(dao: TreinoDao): Flow<List<RoutineCard>> =
 private fun photosByExercise(dao: TreinoDao): Flow<Map<Long, List<ExercisePhoto>>> =
     dao.observeAllPhotos().map { list -> list.groupBy { it.exerciseId } }
 
+/** Ciclo atual a partir das fichas e do histórico. */
+private fun cycleOf(cards: List<RoutineCard>, history: List<SessionSummary>): CycleInfo =
+    Stats.cycle(
+        cards.filter { it.exerciseCount > 0 }.map { it.routine.id },
+        history.map { it.session },
+    )
+
 /** Salva a foto de um aparelho e avisa o resultado. */
 private suspend fun savePhoto(repo: TreinoRepository, exerciseId: Long, uri: Uri) {
     val ok = repo.addPhoto(exerciseId, uri)
@@ -121,6 +129,9 @@ data class HomeState(
     val last: SessionSummary? = null,
     val totalWorkouts: Int = 0,
     val bodyWeight: Double = Stats.DEFAULT_BODY_WEIGHT,
+    val cycle: CycleInfo? = null,
+    /** Fichas do ciclo, na ordem (para os selos A ✓ B ✓ C D). */
+    val cycleCards: List<RoutineCard> = emptyList(),
 )
 
 private data class ActiveProgress(val session: WorkoutSession?, val done: Int, val total: Int)
@@ -139,13 +150,15 @@ class HomeViewModel(private val repo: TreinoRepository) : ViewModel() {
             val today = LocalDate.now()
             val weekStart = Stats.weekStart(today)
             val usable = cards.filter { it.exerciseCount > 0 }
-            val lastRoutineId = history.firstOrNull()?.session?.routineId
+            val cycle = cycleOf(cards, history)
             HomeState(
                 loaded = true,
                 active = active.session,
                 activeDone = active.done,
                 activeTotal = active.total,
-                next = Stats.nextInCycle(usable) { it.routine.id == lastRoutineId },
+                next = usable.firstOrNull { it.routine.id == cycle.nextId },
+                cycle = cycle,
+                cycleCards = usable,
                 hasRoutines = cards.isNotEmpty(),
                 streakWeeks = Stats.weekStreak(dates, today),
                 weekCount = Stats.countThisWeek(dates, today),
@@ -171,6 +184,9 @@ class RoutinesViewModel(private val repo: TreinoRepository) : ViewModel() {
     private val dao = repo.dao
 
     val routines: StateFlow<List<RoutineCard>?> = routineCards(dao).asState(this, null)
+    val cycle: StateFlow<CycleInfo?> =
+        combine(routineCards(dao), dao.observeHistory()) { cards, history -> cycleOf(cards, history) }
+            .asState(this, null)
     val activeSession: StateFlow<WorkoutSession?> = dao.observeActiveSession().asState(this, null)
 
     fun createRoutine(name: String, onCreated: (Long) -> Unit) {
@@ -524,6 +540,9 @@ class ProgressViewModel(private val repo: TreinoRepository) : ViewModel() {
     private val dao = repo.dao
 
     val history: StateFlow<List<SessionSummary>?> = dao.observeHistory().asState(this, null)
+    val cycle: StateFlow<CycleInfo?> =
+        combine(routineCards(dao), dao.observeHistory()) { cards, history -> cycleOf(cards, history) }
+            .asState(this, null)
     val body: StateFlow<List<BodyEntry>> = dao.observeBody().asState(this, emptyList())
     val bodyWeight: StateFlow<Double> = repo.bodyWeight.asState(this, Stats.DEFAULT_BODY_WEIGHT)
 

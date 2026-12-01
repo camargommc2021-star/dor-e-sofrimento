@@ -7,7 +7,47 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 
+/**
+ * Ciclo de fichas: cada ficha concluída fica marcada até todas serem feitas;
+ * aí começa um novo ciclo a partir da primeira.
+ */
+data class CycleInfo(
+    /** Número do ciclo atual (1, 2, 3…). */
+    val number: Int,
+    /** Fichas concluídas no ciclo atual → quando foram feitas. */
+    val doneAt: Map<Long, Long>,
+    /** Em qual ciclo cada treino finalizado aconteceu (id do treino → ciclo). */
+    val sessionCycle: Map<Long, Int>,
+    /** Fichas do ciclo, na ordem. */
+    val routineIds: List<Long>,
+) {
+    val doneCount: Int get() = routineIds.count { it in doneAt }
+    val total: Int get() = routineIds.size
+    val nextId: Long? get() = routineIds.firstOrNull { it !in doneAt }
+}
+
 object Stats {
+
+    /** routineIds: fichas com exercícios, na ordem. finished: treinos finalizados. */
+    fun cycle(routineIds: List<Long>, finished: List<WorkoutSession>): CycleInfo {
+        val ids = routineIds.toSet()
+        var number = 1
+        val done = linkedMapOf<Long, Long>()
+        val sessionCycle = mutableMapOf<Long, Int>()
+        finished.filter { it.finishedAt != null }.sortedBy { it.startedAt }.forEach { s ->
+            sessionCycle[s.id] = number
+            val rid = s.routineId
+            if (ids.isNotEmpty() && rid != null && rid in ids) {
+                done[rid] = s.finishedAt ?: s.startedAt
+                if (done.keys.containsAll(ids)) {
+                    number++
+                    done.clear()
+                }
+            }
+        }
+        return CycleInfo(number, done.toMap(), sessionCycle, routineIds)
+    }
+
 
     fun toLocalDate(ms: Long): LocalDate = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate()
 

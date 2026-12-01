@@ -77,6 +77,12 @@ private fun WidgetContent(info: WidgetInfo) {
             1L -> "Último treino: ontem"
             else -> "Último treino: há $d dias"
         }
+        if (info.cycleTotal > 0) {
+            Text(
+                "Ciclo ${info.cycleNumber} · ${info.cycleDone} de ${info.cycleTotal} fichas",
+                style = TextStyle(color = ColorProvider(Accent), fontSize = 12.sp, fontWeight = FontWeight.Bold),
+            )
+        }
         Text(
             "🔥 ${info.streakWeeks} sem. seguidas · ${info.weekCount} nesta semana",
             style = TextStyle(color = ColorProvider(TextDim), fontSize = 12.sp),

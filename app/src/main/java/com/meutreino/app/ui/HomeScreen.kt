@@ -166,7 +166,13 @@ fun HomeScreen(
 private fun NextHero(state: HomeState, onStart: (Long) -> Unit) {
     val next = state.next ?: return
     GradientCard {
-        Text("HOJE É DIA DE", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f))
+        val cycle = state.cycle
+        val label = when {
+            cycle == null || cycle.total <= 1 -> "HOJE É DIA DE"
+            cycle.doneCount == 0 && cycle.number > 1 -> "CICLO ${cycle.number - 1} CONCLUÍDO! 🔥 RECOMEÇANDO COM"
+            else -> "CICLO ${cycle.number} · PRÓXIMA FICHA"
+        }
+        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f))
         Text(
             next.routine.name,
             style = MaterialTheme.typography.displaySmall,
@@ -182,6 +188,12 @@ private fun NextHero(state: HomeState, onStart: (Long) -> Unit) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        state.cycle?.let { cycle ->
+            if (cycle.total > 1) {
+                Spacer(Modifier.height(14.dp))
+                CycleStrip(state.cycleCards, cycle)
+            }
+        }
         Spacer(Modifier.height(18.dp))
         Button(
             onClick = { onStart(next.routine.id) },
@@ -350,5 +362,38 @@ private fun TrainingCalendar(trainedDays: Set<LocalDate>, monthCount: Int) {
                 }
             }
         }
+    }
+}
+
+/** Selos das fichas do ciclo: concluídas, próxima e pendentes. */
+@Composable
+private fun CycleStrip(cards: List<RoutineCard>, cycle: com.meutreino.app.data.CycleInfo) {
+    Column {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            cards.forEachIndexed { i, card ->
+                val done = card.routine.id in cycle.doneAt
+                val isNext = card.routine.id == cycle.nextId
+                Box(
+                    Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(if (done) Color.White else Color.White.copy(alpha = 0.18f))
+                        .then(if (isNext) Modifier.border(2.dp, Color.White, CircleShape) else Modifier),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (done) {
+                        Icon(Icons.Default.Check, contentDescription = "Concluída", tint = Brand.Red, modifier = Modifier.size(20.dp))
+                    } else {
+                        Text(('A' + (i % 26)).toString(), color = Color.White, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "${cycle.doneCount} de ${cycle.total} fichas concluídas neste ciclo",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.White.copy(alpha = 0.9f),
+        )
     }
 }

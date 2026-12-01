@@ -1,6 +1,11 @@
 package com.meutreino.app
 
 import android.app.Application
+import com.meutreino.app.data.Seeder
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.meutreino.app.data.Prefs
 import com.meutreino.app.data.TreinoDatabase
 import com.meutreino.app.data.TreinoRepository
@@ -19,5 +24,10 @@ class TreinoApp : Application() {
         repository = TreinoRepository(this, TreinoDatabase.create(this), prefs)
         Notifications.createChannels(this)
         Reminders.reschedule(this)
+        // Fichas e fotos que já vêm no app (uma vez só)
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            Seeder.run(this@TreinoApp, repository)
+            repository.refreshWidget()
+        }
     }
 }

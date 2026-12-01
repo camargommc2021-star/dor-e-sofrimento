@@ -1,0 +1,247 @@
+{
+  "app": "dor-e-sofrimento-fichas",
+  "version": 1,
+  "routines": [
+    {
+      "name": "Treino A – Costas e bíceps",
+      "exercises": [
+        {
+          "name": "Esteira 5 min",
+          "sets": 1,
+          "reps": "5 min",
+          "rest": 0
+        },
+        {
+          "name": "Abdominal curto solo",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Remada cavalinho fechada",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60,
+          "weight": 10
+        },
+        {
+          "name": "Puxada alta articulada",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60,
+          "weight": 5
+        },
+        {
+          "name": "Puxada alta triângulo",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60,
+          "weight": 40
+        },
+        {
+          "name": "Bíceps máquina",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60,
+          "weight": 25
+        },
+        {
+          "name": "Bíceps martelo",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60,
+          "weight": 4
+        },
+        {
+          "name": "Rosca inversa halteres",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Esteira 30 min",
+          "sets": 1,
+          "reps": "30 min",
+          "rest": 0
+        }
+      ]
+    },
+    {
+      "name": "Treino B – Peito e tríceps",
+      "exercises": [
+        {
+          "name": "Esteira 5 min",
+          "sets": 1,
+          "reps": "5 min",
+          "rest": 0
+        },
+        {
+          "name": "Abdominal prancha",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Abdominal infra solo",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Supino máquina",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Crucifixo máquina",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Supino inclinado halteres",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Tríceps máquina",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Tríceps corda",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Esteira 30 min",
+          "sets": 1,
+          "reps": "30 min",
+          "rest": 0
+        }
+      ]
+    },
+    {
+      "name": "Treino C – Ombros e lombar",
+      "exercises": [
+        {
+          "name": "Esteira 5 min",
+          "sets": 1,
+          "reps": "5 min",
+          "rest": 0
+        },
+        {
+          "name": "Lombar máquina",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Abdominal máquina",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Elevação frontal halter",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Desenvolvimento máquina",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Crucifixo invertido máquina",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Remada alta polia barra reta",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Elevação lateral halteres",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Esteira 30 min",
+          "sets": 1,
+          "reps": "30 min",
+          "rest": 0
+        }
+      ]
+    },
+    {
+      "name": "Treino D – Pernas",
+      "exercises": [
+        {
+          "name": "Esteira 5 min",
+          "sets": 1,
+          "reps": "5 min",
+          "rest": 0
+        },
+        {
+          "name": "Panturrilha sentado aparelho",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Agachamento hack",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Leg press 45°",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Mesa flexora",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Cadeira extensora",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Cadeira abdutora",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Cadeira adutora",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60
+        },
+        {
+          "name": "Esteira 30 min",
+          "sets": 1,
+          "reps": "30 min",
+          "rest": 0
+        }
+      ]
+    }
+  ]
+}

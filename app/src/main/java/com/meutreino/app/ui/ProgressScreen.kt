@@ -36,6 +36,7 @@ fun ProgressScreen(
     val body by vm.body.collectAsStateWithLifecycle()
     val weeks by vm.weeks.collectAsStateWithLifecycle()
     val bodyWeight by vm.bodyWeight.collectAsStateWithLifecycle()
+    val cycle by vm.cycle.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf<BodyEntry?>(null) }
 
@@ -89,8 +90,25 @@ fun ProgressScreen(
                     }
                 }
                 if (!list.isNullOrEmpty()) item(key = "histTitle") { SectionHeader("Histórico") }
-                items(list.orEmpty(), key = { "s_${it.session.id}" }) { summary ->
-                    SessionCard(summary, bodyWeight, onClick = { onOpenSession(summary.session.id) })
+                // Agrupa por ciclo (do mais recente para o mais antigo)
+                var lastCycle: Int? = null
+                list.orEmpty().forEach { summary ->
+                    val n = cycle?.sessionCycle?.get(summary.session.id)
+                    if (n != null && n != lastCycle && (cycle?.total ?: 0) > 1) {
+                        lastCycle = n
+                        val isCurrent = n == cycle?.number
+                        item(key = "c_$n") {
+                            Text(
+                                if (isCurrent) "CICLO $n · ATUAL" else "CICLO $n · CONCLUÍDO",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+                            )
+                        }
+                    }
+                    item(key = "s_${summary.session.id}") {
+                        SessionCard(summary, bodyWeight, onClick = { onOpenSession(summary.session.id) })
+                    }
                 }
             } else {
                 item(key = "bodySummary") { BodySummary(body) }

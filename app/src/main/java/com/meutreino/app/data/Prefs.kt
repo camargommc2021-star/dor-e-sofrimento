@@ -73,6 +73,14 @@ class Prefs(context: Context) {
         )
     }
 
+    var seededFichas: Boolean
+        get() = sp.getBoolean(K_SEEDED_FICHAS, false)
+        set(value) = sp.edit().putBoolean(K_SEEDED_FICHAS, value).apply()
+
+    var appliedSeedPhotos: Set<String>
+        get() = sp.getStringSet(K_SEED_PHOTOS, null)?.toSet() ?: emptySet()
+        set(value) = sp.edit().putStringSet(K_SEED_PHOTOS, value).apply()
+
     var askedNotifications: Boolean
         get() = sp.getBoolean(K_ASKED_NOTIF, false)
         set(value) = sp.edit().putBoolean(K_ASKED_NOTIF, value).apply()
@@ -92,5 +100,7 @@ class Prefs(context: Context) {
         private const val K_REM_HOUR = "rem_hour"
         private const val K_REM_MIN = "rem_min"
         private const val K_ASKED_NOTIF = "asked_notif"
+        private const val K_SEEDED_FICHAS = "seeded_fichas"
+        private const val K_SEED_PHOTOS = "seed_photos"
     }
 }

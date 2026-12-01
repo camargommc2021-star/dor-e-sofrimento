@@ -30,6 +30,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 fun RoutineEditScreen(
     onBack: () -> Unit,
     onOpenExercise: (Long) -> Unit,
+    onOpenPhotoMode: (Long) -> Unit,
     vm: RoutineEditViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val routine by vm.routine.collectAsStateWithLifecycle()
@@ -37,6 +38,7 @@ fun RoutineEditScreen(
     val exercises by vm.exercises.collectAsStateWithLifecycle()
     val photos by vm.photos.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
+    val capture = rememberPhotoCapture { id, uri -> vm.addPhoto(id, uri) }
 
     var showRename by remember { mutableStateOf(false) }
     var showDelete by remember { mutableStateOf(false) }
@@ -64,6 +66,9 @@ fun RoutineEditScreen(
                 subtitle = "${local.size} exercícios · segure ⠿ para reordenar",
                 onBack = onBack,
                 actions = {
+                    IconButton(onClick = { onOpenPhotoMode(vm.routineId) }) {
+                        Icon(Icons.Default.AddAPhoto, contentDescription = "Fotografar aparelhos")
+                    }
                     IconButton(onClick = { showRename = true }) {
                         Icon(Icons.Default.Edit, contentDescription = "Renomear")
                     }
@@ -116,6 +121,7 @@ fun RoutineEditScreen(
                             handleModifier = handle,
                             onRemove = { vm.remove(entry.item.id) },
                             onOpenExercise = { onOpenExercise(entry.item.exerciseId) },
+                            onAddPhoto = { capture.camera(entry.item.exerciseId) },
                             onSets = { vm.setSets(entry.item.id, it) },
                             onReps = { vm.setReps(entry.item.id, it) },
                             onWeight = { vm.setWeight(entry.item.id, it) },
@@ -170,6 +176,7 @@ private fun RoutineEntryCard(
     handleModifier: Modifier,
     onRemove: () -> Unit,
     onOpenExercise: () -> Unit,
+    onAddPhoto: () -> Unit,
     onSets: (Int) -> Unit,
     onReps: (String) -> Unit,
     onWeight: (Double) -> Unit,
@@ -186,7 +193,13 @@ private fun RoutineEntryCard(
             IconButton(onClick = {}, modifier = handleModifier) {
                 Icon(Icons.Default.DragIndicator, contentDescription = "Arrastar para reordenar")
             }
-            PhotoThumb(photoPath, 52.dp, onClick = onOpenExercise)
+            PhotoThumb(
+                photoPath,
+                52.dp,
+                onClick = if (photoPath != null) onOpenExercise else onAddPhoto,
+                emptyIcon = Icons.Default.AddAPhoto,
+                emptyTint = MaterialTheme.colorScheme.primary,
+            )
             Spacer(Modifier.width(12.dp))
             Text(
                 entry.exerciseName,

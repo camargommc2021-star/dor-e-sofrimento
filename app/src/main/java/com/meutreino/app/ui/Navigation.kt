@@ -68,6 +68,7 @@ fun TreinoNavHost(openSessionId: Long?, onSessionOpened: () -> Unit) {
                 onTab = openTab,
                 onOpenSession = openSession,
                 onOpenSettings = { nav.navigate("settings") },
+                onOpenPhotoMode = { nav.navigate("photos?routine=-1") },
             )
         }
         composable(MainTab.ROUTINES.route) {
@@ -79,19 +80,36 @@ fun TreinoNavHost(openSessionId: Long?, onSessionOpened: () -> Unit) {
             )
         }
         composable(MainTab.EXERCISES.route) {
-            ExercisesScreen(onTab = openTab, onOpenExercise = { nav.navigate("exercise/$it") })
+            ExercisesScreen(
+                onTab = openTab,
+                onOpenExercise = { nav.navigate("exercise/$it") },
+                onOpenPhotoMode = { nav.navigate("photos?routine=-1") },
+            )
         }
         composable(MainTab.PROGRESS.route) {
             ProgressScreen(onTab = openTab, onOpenSession = openSession)
         }
         composable("routine/{id}", arguments = idArg) {
-            RoutineEditScreen(onBack = back, onOpenExercise = { nav.navigate("exercise/$it") })
+            RoutineEditScreen(
+                onBack = back,
+                onOpenExercise = { nav.navigate("exercise/$it") },
+                onOpenPhotoMode = { nav.navigate("photos?routine=$it") },
+            )
         }
         composable("exercise/{id}", arguments = idArg) {
             ExerciseDetailScreen(onBack = back)
         }
         composable("session/{id}", arguments = idArg) {
             SessionScreen(onBack = back, onOpenExercise = { nav.navigate("exercise/$it") })
+        }
+        composable(
+            "photos?routine={routine}",
+            arguments = listOf(navArgument("routine") {
+                type = NavType.LongType
+                defaultValue = -1L
+            }),
+        ) {
+            PhotoModeScreen(onBack = back, onOpenExercise = { nav.navigate("exercise/$it") })
         }
         composable("import") {
             ImportScreen(onBack = back, onDone = back)

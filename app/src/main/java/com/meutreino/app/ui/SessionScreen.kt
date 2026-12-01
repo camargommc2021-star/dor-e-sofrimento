@@ -67,6 +67,7 @@ fun SessionScreen(
     val restTotal by vm.restTotal.collectAsStateWithLifecycle()
     val bodyWeight by vm.bodyWeight.collectAsStateWithLifecycle()
     val groupTimes by vm.groupTimes.collectAsStateWithLifecycle()
+    val capture = rememberPhotoCapture { id, uri -> vm.addPhoto(id, uri) }
 
     val current = session
     val isActive = current != null && current.finishedAt == null
@@ -155,6 +156,7 @@ fun SessionScreen(
                     editable = isActive,
                     onOpenPhotos = { viewerPhotos = exPhotos },
                     onOpenExercise = { onOpenExercise(group.exerciseId) },
+                    onAddPhoto = { capture.camera(group.exerciseId) },
                     onWeight = { id, w -> vm.setWeight(id, w) },
                     onReps = { id, r -> vm.setReps(id, r) },
                     onDone = { log, d -> vm.setDone(log, d, group.name) },
@@ -267,6 +269,7 @@ private fun ExerciseBlock(
     editable: Boolean,
     onOpenPhotos: () -> Unit,
     onOpenExercise: () -> Unit,
+    onAddPhoto: () -> Unit,
     onWeight: (Long, Double) -> Unit,
     onReps: (Long, Int) -> Unit,
     onDone: (SetLog, Boolean) -> Unit,
@@ -297,8 +300,10 @@ private fun ExerciseBlock(
                 PhotoThumb(
                     path = photos.firstOrNull()?.path,
                     size = 72.dp,
-                    onClick = if (photos.isNotEmpty()) onOpenPhotos else onOpenExercise,
+                    onClick = if (photos.isNotEmpty()) onOpenPhotos else onAddPhoto,
                     shape = RoundedCornerShape(18.dp),
+                    emptyIcon = Icons.Default.AddAPhoto,
+                    emptyTint = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {

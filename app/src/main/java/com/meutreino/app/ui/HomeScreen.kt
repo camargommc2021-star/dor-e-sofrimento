@@ -33,9 +33,11 @@ fun HomeScreen(
     onTab: (MainTab) -> Unit,
     onOpenSession: (Long) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenPhotoMode: () -> Unit,
     vm: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val missingPhotos by vm.missingPhotos.collectAsStateWithLifecycle()
 
     Scaffold(
         bottomBar = { MainTabBar(MainTab.HOME, onTab) },
@@ -88,6 +90,37 @@ fun HomeScreen(
                         accent = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.weight(1f),
                     )
+                }
+            }
+
+            if (missingPhotos > 0) {
+                item(key = "photos") {
+                    AppCard(onClick = onOpenPhotoMode) {
+                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            }
+                            Spacer(Modifier.width(14.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    if (missingPhotos == 1) "1 aparelho sem foto" else "$missingPhotos aparelhos sem foto",
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                                Text(
+                                    "Fotografe numa volta pela academia",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Icon(Icons.Default.ChevronRight, contentDescription = null)
+                        }
+                    }
                 }
             }
 

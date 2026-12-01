@@ -28,10 +28,12 @@ import com.meutreino.app.data.ExerciseLibrary
 fun ExercisesScreen(
     onTab: (MainTab) -> Unit,
     onOpenExercise: (Long) -> Unit,
+    onOpenPhotoMode: () -> Unit,
     vm: ExercisesViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val exercises by vm.exercises.collectAsStateWithLifecycle()
     val photos by vm.photos.collectAsStateWithLifecycle()
+    val missingPhotos by vm.missingPhotos.collectAsStateWithLifecycle()
     var showNew by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var group by rememberSaveable { mutableStateOf<String?>(null) }
@@ -72,7 +74,13 @@ fun ExercisesScreen(
         ) {
             item(key = "header") {
                 Column(Modifier.padding(horizontal = 16.dp)) {
-                    ScreenHeader("Exercícios", subtitle = "${all.size} cadastrados · ${photos.size} com foto")
+                    ScreenHeader("Exercícios", subtitle = "${all.size} cadastrados · ${photos.size} com foto") {
+                        FilledTonalButton(onClick = onOpenPhotoMode) {
+                            Icon(Icons.Default.AddAPhoto, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (missingPhotos > 0) "Fotografar ($missingPhotos)" else "Fotografar")
+                        }
+                    }
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = query,

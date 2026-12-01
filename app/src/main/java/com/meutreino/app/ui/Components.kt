@@ -324,6 +324,8 @@ fun PhotoThumb(
     size: Dp,
     onClick: (() -> Unit)? = null,
     shape: Shape = RoundedCornerShape(14.dp),
+    emptyIcon: ImageVector = Icons.Default.FitnessCenter,
+    emptyTint: Color? = null,
 ) {
     val base = Modifier
         .size(size)
@@ -340,9 +342,9 @@ fun PhotoThumb(
             )
         } else {
             Icon(
-                Icons.Default.FitnessCenter,
+                emptyIcon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                tint = emptyTint ?: MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 modifier = Modifier.size(size * 0.42f),
             )
         }

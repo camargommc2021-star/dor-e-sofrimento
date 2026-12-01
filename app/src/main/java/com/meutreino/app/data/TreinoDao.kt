@@ -93,6 +93,9 @@ interface TreinoDao {
     )
     suspend fun getRoutineEntries(routineId: Long): List<RoutineEntry>
 
+    @Query("SELECT * FROM routine_exercises")
+    fun observeAllRoutineExercises(): Flow<List<RoutineExercise>>
+
     @Insert
     suspend fun insertRoutineExercise(item: RoutineExercise): Long
 

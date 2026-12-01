@@ -60,6 +60,7 @@ object AppViewModelProvider {
         initializer { ProgressViewModel(repository()) }
         initializer { SettingsViewModel(repository()) }
         initializer { ImportViewModel(repository()) }
+        initializer { PhotoModeViewModel(repository(), createSavedStateHandle()) }
     }
 }
 
@@ -85,6 +86,23 @@ private fun routineCards(dao: TreinoDao): Flow<List<RoutineCard>> =
 
 private fun photosByExercise(dao: TreinoDao): Flow<Map<Long, List<ExercisePhoto>>> =
     dao.observeAllPhotos().map { list -> list.groupBy { it.exerciseId } }
+
+/** Salva a foto de um aparelho e avisa o resultado. */
+private suspend fun savePhoto(repo: TreinoRepository, exerciseId: Long, uri: Uri) {
+    val ok = repo.addPhoto(exerciseId, uri)
+    Toast.makeText(
+        repo.appContext,
+        if (ok) "Foto salva ✓" else "Não foi possível salvar a foto",
+        Toast.LENGTH_SHORT,
+    ).show()
+}
+
+/** Quantos aparelhos das fichas ainda estão sem foto. */
+private fun missingPhotosCount(dao: TreinoDao): Flow<Int> =
+    combine(dao.observeAllRoutineExercises(), dao.observeAllPhotos()) { links, photos ->
+        val withPhoto = photos.map { it.exerciseId }.toSet()
+        links.map { it.exerciseId }.distinct().count { it !in withPhoto }
+    }
 
 // ===================== Início =====================
 
@@ -139,6 +157,8 @@ class HomeViewModel(private val repo: TreinoRepository) : ViewModel() {
                 bodyWeight = weight,
             )
         }.asState(this, HomeState())
+
+    val missingPhotos: StateFlow<Int> = missingPhotosCount(dao).asState(this, 0)
 
     fun start(routineId: Long, onStarted: (Long) -> Unit) {
         viewModelScope.launch { onStarted(repo.startSession(routineId)) }
@@ -226,6 +246,10 @@ class RoutineEditViewModel(
         viewModelScope.launch { dao.deleteRoutineExerciseById(id) }
     }
 
+    fun addPhoto(exerciseId: Long, uri: Uri) {
+        viewModelScope.launch { savePhoto(repo, exerciseId, uri) }
+    }
+
     fun saveOrder(ids: List<Long>) {
         viewModelScope.launch { ids.forEachIndexed { i, id -> dao.setEntryPosition(id, i) } }
     }
@@ -238,6 +262,7 @@ class ExercisesViewModel(private val repo: TreinoRepository) : ViewModel() {
 
     val exercises: StateFlow<List<Exercise>?> = dao.observeExercises().asState(this, null)
     val photos: StateFlow<Map<Long, List<ExercisePhoto>>> = photosByExercise(dao).asState(this, emptyMap())
+    val missingPhotos: StateFlow<Int> = missingPhotosCount(dao).asState(this, 0)
 
     fun create(name: String, group: String, onCreated: (Long) -> Unit) {
         viewModelScope.launch { onCreated(dao.insertExercise(Exercise(name = name.trim(), muscleGroup = group))) }
@@ -442,6 +467,10 @@ class SessionViewModel(
     fun removeLastSet(group: ExerciseGroup) {
         if (group.sets.size <= 1) return
         viewModelScope.launch { dao.deleteSetLogById(group.sets.last().id) }
+    }
+
+    fun addPhoto(exerciseId: Long, uri: Uri) {
+        viewModelScope.launch { savePhoto(repo, exerciseId, uri) }
     }
 
     fun applySuggestion(group: ExerciseGroup, weight: Double) {
@@ -734,5 +763,59 @@ class ImportViewModel(private val repo: TreinoRepository) : ViewModel() {
             )
         }
         viewModelScope.launch { onDone(repo.importRoutines(routines)) }
+    }
+}
+
+// ===================== Fotografar aparelhos =====================
+
+data class PhotoTarget(
+    val exercise: Exercise,
+    val routineName: String?,
+    val photoCount: Int,
+    val firstPhoto: String?,
+)
+
+class PhotoModeViewModel(
+    private val repo: TreinoRepository,
+    handle: SavedStateHandle,
+) : ViewModel() {
+    private val dao = repo.dao
+    /** Ficha específica, ou -1 para todas. */
+    val routineId: Long = handle.get<Long>("routine") ?: -1L
+
+    val title: StateFlow<String> = dao.observeRoutine(routineId)
+        .map { it?.name ?: "Todas as fichas" }
+        .asState(this, "")
+
+    /** Aparelhos das fichas na ordem do treino (ou todos, se não houver fichas). */
+    val targets: StateFlow<List<PhotoTarget>?> = combine(
+        dao.observeExercises(),
+        dao.observeAllPhotos(),
+        dao.observeAllRoutineExercises(),
+        dao.observeRoutines(),
+    ) { exercises, photos, links, routines ->
+        val byId = exercises.associateBy { it.id }
+        val photosBy = photos.groupBy { it.exerciseId }
+        val routinePos = routines.withIndex().associate { (i, r) -> r.id to i }
+        val routineNames = routines.associate { it.id to it.name }
+        val ordered = links
+            .filter { routineId <= 0 || it.routineId == routineId }
+            .sortedWith(compareBy({ routinePos[it.routineId] ?: 999 }, { it.position }, { it.id }))
+        val ids = ordered.map { it.exerciseId }.distinct()
+            .ifEmpty { if (routineId <= 0) exercises.map { it.id } else emptyList() }
+        ids.mapNotNull { id ->
+            val ex = byId[id] ?: return@mapNotNull null
+            val p = photosBy[id].orEmpty()
+            PhotoTarget(
+                exercise = ex,
+                routineName = ordered.firstOrNull { it.exerciseId == id }?.let { routineNames[it.routineId] },
+                photoCount = p.size,
+                firstPhoto = p.firstOrNull()?.path,
+            )
+        }
+    }.asState(this, null)
+
+    fun addPhoto(exerciseId: Long, uri: Uri) {
+        viewModelScope.launch { savePhoto(repo, exerciseId, uri) }
     }
 }

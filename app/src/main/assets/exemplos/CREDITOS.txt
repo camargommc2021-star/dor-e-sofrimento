@@ -1,0 +1,5 @@
+Ilustrações de exercícios: Everkinetic (https://github.com/everkinetic/data),
+baseado em http://everkinetic.com, criado por Greg Priday.
+Licença: Creative Commons Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR
+Alterações: imagens convertidas para tons de cinza e reduzidas. Estas imagens continuam sob CC BY-SA 4.0.

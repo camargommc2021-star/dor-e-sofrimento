@@ -7,6 +7,7 @@ App Android simples para consultar o treino na academia: você escolhe a ficha, 
 - **Biblioteca com 91 exercícios** de academia, por grupo muscular, com busca
 - **Fichas A, B, C e D** (costas e bíceps, peito e tríceps, ombros e lombar, pernas), com séries × repetições
 - **Foto do aparelho**: algumas já vêm no app; as outras você tira com a câmera ou escolhe da galeria (zoom por pinça ou toque duplo)
+- **Exemplo do movimento**: ilustração animada (início e fim) de 67 exercícios
 - **Como fazer**: passo a passo, músculos trabalhados e dicas/erros comuns de cada exercício
 - **Ver vídeo de exemplo**: abre vídeos do exercício no YouTube
 - **Anterior / Próximo** para seguir a ficha na ordem, e **busca** por exercício, grupo ou músculo
@@ -24,3 +25,9 @@ As fichas e os textos ficam em `app/src/main/assets/guia.json`. As fotos que já
 ## Técnico
 
 Kotlin + Jetpack Compose (Material 3), Android 8.0+, sem internet (só o botão de vídeo usa o YouTube).
+
+## Créditos
+
+Ilustrações dos exercícios: [Everkinetic](https://github.com/everkinetic/data) (everkinetic.com, de Greg Priday),
+licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). As imagens em `app/src/main/assets/exemplos/`
+foram convertidas para tons de cinza e reduzidas e continuam sob a mesma licença.

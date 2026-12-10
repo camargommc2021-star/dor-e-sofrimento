@@ -42,20 +42,22 @@ import com.guiatreino.app.data.PhotoStorage
 
 /** Miniatura do aparelho (ou ícone quando não há foto). */
 @Composable
-fun Thumb(photo: Photo?, size: Dp, modifier: Modifier = Modifier) {
+fun Thumb(photo: Photo?, size: Dp, modifier: Modifier = Modifier, drawing: Boolean = false) {
     Box(
         modifier
             .size(size)
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            .background(if (drawing) Color.White else MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
         if (photo != null) {
             AsyncImage(
                 model = photo.model,
-                contentDescription = "Foto do aparelho",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                contentDescription = if (drawing) "Ilustração do exercício" else "Foto do aparelho",
+                contentScale = if (drawing) ContentScale.Fit else ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(if (drawing) 4.dp else 0.dp),
             )
         } else {
             Icon(

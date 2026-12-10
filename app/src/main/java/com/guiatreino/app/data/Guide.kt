@@ -19,7 +19,11 @@ data class GuideExercise(
     /** Foto que já vem no app (pasta assets/fotos), se houver. */
     val photoAsset: String?,
     val videoQuery: String,
-)
+    /** Ilustrações do movimento (início e fim), na pasta assets/exemplos. */
+    val examples: List<String> = emptyList(),
+) {
+    val exampleModels: List<String> get() = examples.map { "file:///android_asset/exemplos/$it" }
+}
 
 data class FichaItem(val exerciseId: String, val prescription: String)
 
@@ -43,6 +47,7 @@ object GuideLoader {
                 tips = o.getJSONArray("dicas").strings(),
                 photoAsset = if (o.isNull("foto")) null else o.getString("foto"),
                 videoQuery = o.optString("video", o.getString("nome")),
+                examples = o.optJSONArray("exemplo")?.strings().orEmpty(),
             )
         }.associateBy { it.id }
         val fichas = root.getJSONArray("fichas").objects().map { f ->

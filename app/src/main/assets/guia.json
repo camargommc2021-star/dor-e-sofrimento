@@ -17,7 +17,8 @@
     "Nos 5 min iniciais o objetivo é aquecer, não cansar."
    ],
    "foto": null,
-   "video": "esteira aquecimento como usar"
+   "video": "esteira aquecimento como usar",
+   "exemplo": []
   },
   {
    "id": "abdominal_curto_solo",
@@ -36,7 +37,11 @@
     "Imagine aproximar as costelas do quadril."
    ],
    "foto": null,
-   "video": "abdominal supra curto solo execução"
+   "video": "abdominal supra curto solo execução",
+   "exemplo": [
+    "abdominal_curto_solo_1.png",
+    "abdominal_curto_solo_2.png"
+   ]
   },
   {
    "id": "remada_cavalinho",
@@ -55,7 +60,11 @@
     "Controle a volta, sem deixar o peso cair."
    ],
    "foto": "remada_cavalinho_fechada.jpg",
-   "video": "remada cavalinho articulada pegada fechada execução"
+   "video": "remada cavalinho articulada pegada fechada execução",
+   "exemplo": [
+    "remada_cavalinho_1.png",
+    "remada_cavalinho_2.png"
+   ]
   },
   {
    "id": "puxada_articulada",
@@ -74,7 +83,11 @@
     "Desça os ombros antes de puxar (afaste-os das orelhas)."
    ],
    "foto": "puxada_alta_articulada.jpg",
-   "video": "puxada alta articulada máquina execução"
+   "video": "puxada alta articulada máquina execução",
+   "exemplo": [
+    "puxada_articulada_1.png",
+    "puxada_articulada_2.png"
+   ]
   },
   {
    "id": "puxada_triangulo",
@@ -93,7 +106,11 @@
     "Peito para frente, como se fosse encostar o triângulo nele."
    ],
    "foto": null,
-   "video": "puxada alta triângulo pulley execução"
+   "video": "puxada alta triângulo pulley execução",
+   "exemplo": [
+    "puxada_triangulo_1.png",
+    "puxada_triangulo_2.png"
+   ]
   },
   {
    "id": "biceps_maquina",
@@ -112,7 +129,11 @@
     "A descida lenta é metade do exercício."
    ],
    "foto": null,
-   "video": "rosca bíceps máquina execução"
+   "video": "rosca bíceps máquina execução",
+   "exemplo": [
+    "biceps_maquina_1.png",
+    "biceps_maquina_2.png"
+   ]
   },
   {
    "id": "biceps_martelo",
@@ -131,7 +152,11 @@
     "Pode fazer alternado ou os dois juntos."
    ],
    "foto": null,
-   "video": "rosca martelo halteres execução"
+   "video": "rosca martelo halteres execução",
+   "exemplo": [
+    "biceps_martelo_1.png",
+    "biceps_martelo_2.png"
+   ]
   },
   {
    "id": "rosca_inversa",
@@ -150,7 +175,11 @@
     "Movimento controlado, sem impulso."
    ],
    "foto": null,
-   "video": "rosca inversa halteres execução"
+   "video": "rosca inversa halteres execução",
+   "exemplo": [
+    "rosca_inversa_1.png",
+    "rosca_inversa_2.png"
+   ]
   },
   {
    "id": "abdominal_prancha",
@@ -169,7 +198,8 @@
     "Olhe para o chão para manter o pescoço alinhado."
    ],
    "foto": null,
-   "video": "prancha abdominal isometria execução correta"
+   "video": "prancha abdominal isometria execução correta",
+   "exemplo": []
   },
   {
    "id": "abdominal_infra",
@@ -188,7 +218,11 @@
     "Solte o ar ao subir."
    ],
    "foto": null,
-   "video": "abdominal infra solo execução"
+   "video": "abdominal infra solo execução",
+   "exemplo": [
+    "abdominal_infra_1.png",
+    "abdominal_infra_2.png"
+   ]
   },
   {
    "id": "supino_maquina",
@@ -207,7 +241,11 @@
     "Ombros para trás e para baixo durante todo o movimento."
    ],
    "foto": null,
-   "video": "supino máquina articulada execução"
+   "video": "supino máquina articulada execução",
+   "exemplo": [
+    "supino_maquina_1.png",
+    "supino_maquina_2.png"
+   ]
   },
   {
    "id": "crucifixo_maquina",
@@ -226,7 +264,8 @@
     "Aperte o peito por 1 segundo quando as mãos se encontrarem."
    ],
    "foto": null,
-   "video": "crucifixo máquina peck deck execução"
+   "video": "crucifixo máquina peck deck execução",
+   "exemplo": []
   },
   {
    "id": "supino_inclinado_halteres",
@@ -245,7 +284,11 @@
     "Cotovelos a uns 45° do corpo, não abertos demais."
    ],
    "foto": null,
-   "video": "supino inclinado com halteres execução"
+   "video": "supino inclinado com halteres execução",
+   "exemplo": [
+    "supino_inclinado_halteres_1.png",
+    "supino_inclinado_halteres_2.png"
+   ]
   },
   {
    "id": "triceps_maquina",
@@ -264,7 +307,11 @@
     "Contraia o tríceps no final de cada repetição."
    ],
    "foto": null,
-   "video": "tríceps máquina execução"
+   "video": "tríceps máquina execução",
+   "exemplo": [
+    "triceps_maquina_1.png",
+    "triceps_maquina_2.png"
+   ]
   },
   {
    "id": "triceps_corda",
@@ -283,7 +330,11 @@
     "Abrir a corda no final aumenta a contração."
    ],
    "foto": null,
-   "video": "tríceps corda pulley execução"
+   "video": "tríceps corda pulley execução",
+   "exemplo": [
+    "triceps_corda_1.png",
+    "triceps_corda_2.png"
+   ]
   },
   {
    "id": "lombar_maquina",
@@ -302,7 +353,11 @@
     "Se sentir dor na coluna, pare e fale com o professor."
    ],
    "foto": "lombar_maquina.jpg",
-   "video": "cadeira lombar extensão lombar máquina execução"
+   "video": "cadeira lombar extensão lombar máquina execução",
+   "exemplo": [
+    "lombar_maquina_1.png",
+    "lombar_maquina_2.png"
+   ]
   },
   {
    "id": "abdominal_maquina",
@@ -321,7 +376,8 @@
     "Prefira carga menor e movimento completo."
    ],
    "foto": null,
-   "video": "abdominal máquina execução"
+   "video": "abdominal máquina execução",
+   "exemplo": []
   },
   {
    "id": "elevacao_frontal",
@@ -340,7 +396,11 @@
     "Pode fazer alternado ou os dois juntos."
    ],
    "foto": null,
-   "video": "elevação frontal com halteres execução"
+   "video": "elevação frontal com halteres execução",
+   "exemplo": [
+    "elevacao_frontal_1.png",
+    "elevacao_frontal_2.png"
+   ]
   },
   {
    "id": "desenvolvimento_maquina",
@@ -359,7 +419,11 @@
     "Abdômen firme durante todo o movimento."
    ],
    "foto": "desenvolvimento_maquina.jpg",
-   "video": "desenvolvimento ombro máquina articulada execução"
+   "video": "desenvolvimento ombro máquina articulada execução",
+   "exemplo": [
+    "desenvolvimento_maquina_1.png",
+    "desenvolvimento_maquina_2.png"
+   ]
   },
   {
    "id": "crucifixo_invertido",
@@ -378,7 +442,8 @@
     "Carga leve e controle valem mais aqui."
    ],
    "foto": null,
-   "video": "crucifixo invertido máquina voador inverso execução"
+   "video": "crucifixo invertido máquina voador inverso execução",
+   "exemplo": []
   },
   {
    "id": "remada_alta_polia",
@@ -397,7 +462,11 @@
     "Não use impulso do corpo."
    ],
    "foto": null,
-   "video": "remada alta na polia barra reta execução"
+   "video": "remada alta na polia barra reta execução",
+   "exemplo": [
+    "remada_alta_polia_1.png",
+    "remada_alta_polia_2.png"
+   ]
   },
   {
    "id": "elevacao_lateral",
@@ -416,7 +485,11 @@
     "Carga leve, sem balanço."
    ],
    "foto": null,
-   "video": "elevação lateral com halteres execução correta"
+   "video": "elevação lateral com halteres execução correta",
+   "exemplo": [
+    "elevacao_lateral_1.png",
+    "elevacao_lateral_2.png"
+   ]
   },
   {
    "id": "panturrilha_sentado",
@@ -435,7 +508,11 @@
     "Recoloque a trava ao terminar."
    ],
    "foto": null,
-   "video": "panturrilha sentado máquina execução"
+   "video": "panturrilha sentado máquina execução",
+   "exemplo": [
+    "panturrilha_sentado_1.png",
+    "panturrilha_sentado_2.png"
+   ]
   },
   {
    "id": "agachamento_hack",
@@ -454,7 +531,11 @@
     "Não trave os joelhos no alto; trave a máquina ao terminar."
    ],
    "foto": null,
-   "video": "agachamento hack máquina execução"
+   "video": "agachamento hack máquina execução",
+   "exemplo": [
+    "agachamento_hack_1.png",
+    "agachamento_hack_2.png"
+   ]
   },
   {
    "id": "leg_press",
@@ -473,7 +554,11 @@
     "Joelhos alinhados com a ponta dos pés."
    ],
    "foto": null,
-   "video": "leg press 45 graus execução correta"
+   "video": "leg press 45 graus execução correta",
+   "exemplo": [
+    "leg_press_1.png",
+    "leg_press_2.png"
+   ]
   },
   {
    "id": "mesa_flexora",
@@ -492,7 +577,11 @@
     "Ajuste o rolo para não ficar na panturrilha."
    ],
    "foto": null,
-   "video": "mesa flexora execução"
+   "video": "mesa flexora execução",
+   "exemplo": [
+    "mesa_flexora_1.png",
+    "mesa_flexora_2.png"
+   ]
   },
   {
    "id": "cadeira_extensora",
@@ -511,7 +600,11 @@
     "Mantenha o quadril encostado no banco."
    ],
    "foto": null,
-   "video": "cadeira extensora execução"
+   "video": "cadeira extensora execução",
+   "exemplo": [
+    "cadeira_extensora_1.png",
+    "cadeira_extensora_2.png"
+   ]
   },
   {
    "id": "cadeira_abdutora",
@@ -530,7 +623,11 @@
     "Movimento lento na volta."
    ],
    "foto": null,
-   "video": "cadeira abdutora execução"
+   "video": "cadeira abdutora execução",
+   "exemplo": [
+    "cadeira_abdutora_1.png",
+    "cadeira_abdutora_2.png"
+   ]
   },
   {
    "id": "cadeira_adutora",
@@ -549,7 +646,11 @@
     "Costas sempre encostadas."
    ],
    "foto": null,
-   "video": "cadeira adutora execução"
+   "video": "cadeira adutora execução",
+   "exemplo": [
+    "cadeira_adutora_1.png",
+    "cadeira_adutora_2.png"
+   ]
   },
   {
    "id": "supino_reto_barra",
@@ -568,7 +669,11 @@
     "Use alguém para ajudar quando a carga for alta."
    ],
    "foto": null,
-   "video": "Supino reto barra execução correta"
+   "video": "Supino reto barra execução correta",
+   "exemplo": [
+    "supino_reto_barra_1.png",
+    "supino_reto_barra_2.png"
+   ]
   },
   {
    "id": "supino_reto_halteres",
@@ -587,7 +692,11 @@
     "Desça controlando, sem deixar cair."
    ],
    "foto": null,
-   "video": "Supino reto halteres execução correta"
+   "video": "Supino reto halteres execução correta",
+   "exemplo": [
+    "supino_reto_halteres_1.png",
+    "supino_reto_halteres_2.png"
+   ]
   },
   {
    "id": "supino_inclinado_barra",
@@ -606,7 +715,11 @@
     "Carga menor que no supino reto é normal."
    ],
    "foto": null,
-   "video": "Supino inclinado barra execução correta"
+   "video": "Supino inclinado barra execução correta",
+   "exemplo": [
+    "supino_inclinado_barra_1.png",
+    "supino_inclinado_barra_2.png"
+   ]
   },
   {
    "id": "supino_declinado",
@@ -625,7 +738,11 @@
     "Movimento controlado."
    ],
    "foto": null,
-   "video": "Supino declinado execução correta"
+   "video": "Supino declinado execução correta",
+   "exemplo": [
+    "supino_declinado_1.png",
+    "supino_declinado_2.png"
+   ]
   },
   {
    "id": "supino_inclinado_maquina",
@@ -644,7 +761,11 @@
     "Não trave os cotovelos."
    ],
    "foto": null,
-   "video": "supino inclinado máquina articulada execução"
+   "video": "supino inclinado máquina articulada execução",
+   "exemplo": [
+    "supino_inclinado_maquina_1.png",
+    "supino_inclinado_maquina_2.png"
+   ]
   },
   {
    "id": "crucifixo_halteres",
@@ -663,7 +784,11 @@
     "Cotovelos sempre levemente dobrados."
    ],
    "foto": null,
-   "video": "Crucifixo halteres execução correta"
+   "video": "Crucifixo halteres execução correta",
+   "exemplo": [
+    "crucifixo_halteres_1.png",
+    "crucifixo_halteres_2.png"
+   ]
   },
   {
    "id": "crossover_alto",
@@ -682,7 +807,11 @@
     "Mantenha o peito aberto."
    ],
    "foto": null,
-   "video": "crossover polia alta execução"
+   "video": "crossover polia alta execução",
+   "exemplo": [
+    "crossover_alto_1.png",
+    "crossover_alto_2.png"
+   ]
   },
   {
    "id": "crossover_baixo",
@@ -701,7 +830,8 @@
     "Ombros para baixo."
    ],
    "foto": null,
-   "video": "crossover polia baixa execução"
+   "video": "crossover polia baixa execução",
+   "exemplo": []
   },
   {
    "id": "flexao_braco",
@@ -720,7 +850,11 @@
     "Cotovelos a uns 45° do corpo."
    ],
    "foto": null,
-   "video": "Flexão de braço execução correta"
+   "video": "Flexão de braço execução correta",
+   "exemplo": [
+    "flexao_braco_1.png",
+    "flexao_braco_2.png"
+   ]
   },
   {
    "id": "puxada_frontal",
@@ -739,7 +873,11 @@
     "Não balance o corpo."
    ],
    "foto": null,
-   "video": "puxada frontal pulley pegada aberta execução"
+   "video": "puxada frontal pulley pegada aberta execução",
+   "exemplo": [
+    "puxada_frontal_1.png",
+    "puxada_frontal_2.png"
+   ]
   },
   {
    "id": "remada_baixa",
@@ -758,7 +896,11 @@
     "Ombros longe das orelhas."
    ],
    "foto": null,
-   "video": "remada baixa triângulo execução"
+   "video": "remada baixa triângulo execução",
+   "exemplo": [
+    "remada_baixa_1.png",
+    "remada_baixa_2.png"
+   ]
   },
   {
    "id": "remada_curvada",
@@ -777,7 +919,11 @@
     "Comece leve até dominar a postura."
    ],
    "foto": null,
-   "video": "Remada curvada barra execução correta"
+   "video": "Remada curvada barra execução correta",
+   "exemplo": [
+    "remada_curvada_1.png",
+    "remada_curvada_2.png"
+   ]
   },
   {
    "id": "remada_serrote",
@@ -796,7 +942,8 @@
     "Faça os dois lados."
    ],
    "foto": null,
-   "video": "remada unilateral serrote halter execução"
+   "video": "remada unilateral serrote halter execução",
+   "exemplo": []
   },
   {
    "id": "remada_maquina",
@@ -815,7 +962,8 @@
     "Controle a volta."
    ],
    "foto": null,
-   "video": "remada articulada máquina execução"
+   "video": "remada articulada máquina execução",
+   "exemplo": []
   },
   {
    "id": "barra_fixa",
@@ -834,7 +982,11 @@
     "Desça os ombros antes de puxar."
    ],
    "foto": null,
-   "video": "Barra fixa execução correta"
+   "video": "Barra fixa execução correta",
+   "exemplo": [
+    "barra_fixa_1.png",
+    "barra_fixa_2.png"
+   ]
   },
   {
    "id": "pulldown",
@@ -853,7 +1005,11 @@
     "Não use o tronco para empurrar."
    ],
    "foto": null,
-   "video": "pulldown braço reto polia execução"
+   "video": "pulldown braço reto polia execução",
+   "exemplo": [
+    "pulldown_1.png",
+    "pulldown_2.png"
+   ]
   },
   {
    "id": "terra",
@@ -872,7 +1028,11 @@
     "Não jogue o tronco para trás no final."
    ],
    "foto": null,
-   "video": "Levantamento terra execução correta"
+   "video": "Levantamento terra execução correta",
+   "exemplo": [
+    "terra_1.png",
+    "terra_2.png"
+   ]
   },
   {
    "id": "hiperextensao",
@@ -891,7 +1051,11 @@
     "Segure um anilha no peito para dificultar."
    ],
    "foto": null,
-   "video": "hiperextensão lombar banco 45 graus execução"
+   "video": "hiperextensão lombar banco 45 graus execução",
+   "exemplo": [
+    "hiperextensao_1.png",
+    "hiperextensao_2.png"
+   ]
   },
   {
    "id": "desenvolvimento_halteres",
@@ -910,7 +1074,8 @@
     "Abdômen firme."
    ],
    "foto": null,
-   "video": "Desenvolvimento halteres execução correta"
+   "video": "Desenvolvimento halteres execução correta",
+   "exemplo": []
   },
   {
    "id": "desenvolvimento_barra",
@@ -929,7 +1094,11 @@
     "Comece leve."
    ],
    "foto": null,
-   "video": "desenvolvimento militar barra execução"
+   "video": "desenvolvimento militar barra execução",
+   "exemplo": [
+    "desenvolvimento_barra_1.png",
+    "desenvolvimento_barra_2.png"
+   ]
   },
   {
    "id": "arnold",
@@ -948,7 +1117,8 @@
     "Costas apoiadas."
    ],
    "foto": null,
-   "video": "desenvolvimento arnold execução"
+   "video": "desenvolvimento arnold execução",
+   "exemplo": []
   },
   {
    "id": "elevacao_lateral_polia",
@@ -967,7 +1137,8 @@
     "Faça os dois lados."
    ],
    "foto": null,
-   "video": "elevação lateral polia unilateral execução"
+   "video": "elevação lateral polia unilateral execução",
+   "exemplo": []
   },
   {
    "id": "crucifixo_inverso_halteres",
@@ -986,7 +1157,11 @@
     "Pense em afastar as mãos."
    ],
    "foto": null,
-   "video": "crucifixo inverso com halteres execução"
+   "video": "crucifixo inverso com halteres execução",
+   "exemplo": [
+    "crucifixo_inverso_halteres_1.png",
+    "crucifixo_inverso_halteres_2.png"
+   ]
   },
   {
    "id": "face_pull",
@@ -1005,7 +1180,8 @@
     "Carga leve a moderada."
    ],
    "foto": null,
-   "video": "Face pull execução correta"
+   "video": "Face pull execução correta",
+   "exemplo": []
   },
   {
    "id": "encolhimento",
@@ -1024,7 +1200,11 @@
     "Pescoço neutro, olhando para frente."
    ],
    "foto": null,
-   "video": "encolhimento de ombros halteres execução"
+   "video": "encolhimento de ombros halteres execução",
+   "exemplo": [
+    "encolhimento_1.png",
+    "encolhimento_2.png"
+   ]
   },
   {
    "id": "rosca_direta",
@@ -1043,7 +1223,11 @@
     "A barra W é mais confortável para os punhos."
    ],
    "foto": null,
-   "video": "Rosca direta barra execução correta"
+   "video": "Rosca direta barra execução correta",
+   "exemplo": [
+    "rosca_direta_1.png",
+    "rosca_direta_2.png"
+   ]
   },
   {
    "id": "rosca_alternada",
@@ -1062,7 +1246,11 @@
     "Aperte o bíceps no alto."
    ],
    "foto": null,
-   "video": "Rosca alternada halteres execução correta"
+   "video": "Rosca alternada halteres execução correta",
+   "exemplo": [
+    "rosca_alternada_1.png",
+    "rosca_alternada_2.png"
+   ]
   },
   {
    "id": "rosca_scott",
@@ -1081,7 +1269,11 @@
     "Carga moderada."
    ],
    "foto": null,
-   "video": "Rosca Scott execução correta"
+   "video": "Rosca Scott execução correta",
+   "exemplo": [
+    "rosca_scott_1.png",
+    "rosca_scott_2.png"
+   ]
   },
   {
    "id": "rosca_polia",
@@ -1100,7 +1292,11 @@
     "Punhos retos."
    ],
    "foto": null,
-   "video": "rosca bíceps na polia execução"
+   "video": "rosca bíceps na polia execução",
+   "exemplo": [
+    "rosca_polia_1.png",
+    "rosca_polia_2.png"
+   ]
   },
   {
    "id": "rosca_concentrada",
@@ -1119,7 +1315,11 @@
     "Faça os dois lados."
    ],
    "foto": null,
-   "video": "Rosca concentrada execução correta"
+   "video": "Rosca concentrada execução correta",
+   "exemplo": [
+    "rosca_concentrada_1.png",
+    "rosca_concentrada_2.png"
+   ]
   },
   {
    "id": "triceps_pulley_barra",
@@ -1138,7 +1338,11 @@
     "Contraia o tríceps embaixo."
    ],
    "foto": null,
-   "video": "tríceps pulley barra reta execução"
+   "video": "tríceps pulley barra reta execução",
+   "exemplo": [
+    "triceps_pulley_barra_1.png",
+    "triceps_pulley_barra_2.png"
+   ]
   },
   {
    "id": "triceps_testa",
@@ -1157,7 +1361,11 @@
     "Peça ajuda com cargas altas."
    ],
    "foto": null,
-   "video": "Tríceps testa execução correta"
+   "video": "Tríceps testa execução correta",
+   "exemplo": [
+    "triceps_testa_1.png",
+    "triceps_testa_2.png"
+   ]
   },
   {
    "id": "triceps_frances",
@@ -1176,7 +1384,11 @@
     "Movimento lento."
    ],
    "foto": null,
-   "video": "tríceps francês halter execução"
+   "video": "tríceps francês halter execução",
+   "exemplo": [
+    "triceps_frances_1.png",
+    "triceps_frances_2.png"
+   ]
   },
   {
    "id": "triceps_coice",
@@ -1195,7 +1407,11 @@
     "Faça os dois lados."
    ],
    "foto": null,
-   "video": "tríceps coice halter execução"
+   "video": "tríceps coice halter execução",
+   "exemplo": [
+    "triceps_coice_1.png",
+    "triceps_coice_2.png"
+   ]
   },
   {
    "id": "mergulho_banco",
@@ -1214,7 +1430,11 @@
     "Pernas dobradas deixam mais fácil."
    ],
    "foto": null,
-   "video": "mergulho no banco tríceps execução"
+   "video": "mergulho no banco tríceps execução",
+   "exemplo": [
+    "mergulho_banco_1.png",
+    "mergulho_banco_2.png"
+   ]
   },
   {
    "id": "paralelas",
@@ -1233,7 +1453,11 @@
     "Desça controlando."
    ],
    "foto": null,
-   "video": "paralelas dips execução"
+   "video": "paralelas dips execução",
+   "exemplo": [
+    "paralelas_1.png",
+    "paralelas_2.png"
+   ]
   },
   {
    "id": "agachamento_livre",
@@ -1252,7 +1476,11 @@
     "Comece leve e peça orientação."
    ],
    "foto": null,
-   "video": "Agachamento livre execução correta"
+   "video": "Agachamento livre execução correta",
+   "exemplo": [
+    "agachamento_livre_1.png",
+    "agachamento_livre_2.png"
+   ]
   },
   {
    "id": "agachamento_smith",
@@ -1271,7 +1499,11 @@
     "Pés mais à frente trabalham mais glúteo."
    ],
    "foto": null,
-   "video": "agachamento no smith execução"
+   "video": "agachamento no smith execução",
+   "exemplo": [
+    "agachamento_smith_1.png",
+    "agachamento_smith_2.png"
+   ]
   },
   {
    "id": "agachamento_goblet",
@@ -1290,7 +1522,8 @@
     "Peito aberto."
    ],
    "foto": null,
-   "video": "Agachamento goblet execução correta"
+   "video": "Agachamento goblet execução correta",
+   "exemplo": []
   },
   {
    "id": "bulgaro",
@@ -1309,7 +1542,11 @@
     "Faça as duas pernas."
    ],
    "foto": null,
-   "video": "Agachamento búlgaro execução correta"
+   "video": "Agachamento búlgaro execução correta",
+   "exemplo": [
+    "bulgaro_1.png",
+    "bulgaro_2.png"
+   ]
   },
   {
    "id": "afundo",
@@ -1328,7 +1565,11 @@
     "Segure halteres para dificultar."
    ],
    "foto": null,
-   "video": "afundo passada execução"
+   "video": "afundo passada execução",
+   "exemplo": [
+    "afundo_1.png",
+    "afundo_2.png"
+   ]
   },
   {
    "id": "leg_horizontal",
@@ -1347,7 +1588,8 @@
     "Controle a volta."
    ],
    "foto": null,
-   "video": "leg press horizontal execução"
+   "video": "leg press horizontal execução",
+   "exemplo": []
   },
   {
    "id": "stiff",
@@ -1366,7 +1608,11 @@
     "A carga passa colada nas pernas."
    ],
    "foto": null,
-   "video": "Stiff execução correta"
+   "video": "Stiff execução correta",
+   "exemplo": [
+    "stiff_1.png",
+    "stiff_2.png"
+   ]
   },
   {
    "id": "cadeira_flexora",
@@ -1385,7 +1631,11 @@
     "Aperte no final."
    ],
    "foto": null,
-   "video": "Cadeira flexora execução correta"
+   "video": "Cadeira flexora execução correta",
+   "exemplo": [
+    "cadeira_flexora_1.png",
+    "cadeira_flexora_2.png"
+   ]
   },
   {
    "id": "flexora_em_pe",
@@ -1404,7 +1654,11 @@
     "Movimento completo."
    ],
    "foto": null,
-   "video": "flexora em pé unilateral execução"
+   "video": "flexora em pé unilateral execução",
+   "exemplo": [
+    "flexora_em_pe_1.png",
+    "flexora_em_pe_2.png"
+   ]
   },
   {
    "id": "elevacao_pelvica",
@@ -1423,7 +1677,8 @@
     "Não arqueie a lombar."
    ],
    "foto": null,
-   "video": "elevação pélvica hip thrust execução"
+   "video": "elevação pélvica hip thrust execução",
+   "exemplo": []
   },
   {
    "id": "ponte_gluteo",
@@ -1442,7 +1697,11 @@
     "Versão sem carga da elevação pélvica."
    ],
    "foto": null,
-   "video": "Ponte de glúteo execução correta"
+   "video": "Ponte de glúteo execução correta",
+   "exemplo": [
+    "ponte_gluteo_1.png",
+    "ponte_gluteo_2.png"
+   ]
   },
   {
    "id": "gluteo_polia",
@@ -1461,7 +1720,11 @@
     "Aperte o glúteo no final."
    ],
    "foto": null,
-   "video": "glúteo coice na polia execução"
+   "video": "glúteo coice na polia execução",
+   "exemplo": [
+    "gluteo_polia_1.png",
+    "gluteo_polia_2.png"
+   ]
   },
   {
    "id": "gluteo_maquina",
@@ -1480,7 +1743,8 @@
     "Aperte no final."
    ],
    "foto": null,
-   "video": "glúteo máquina execução"
+   "video": "glúteo máquina execução",
+   "exemplo": []
   },
   {
    "id": "panturrilha_em_pe",
@@ -1499,7 +1763,11 @@
     "Não dobre os joelhos para ajudar."
    ],
    "foto": null,
-   "video": "Panturrilha em pé execução correta"
+   "video": "Panturrilha em pé execução correta",
+   "exemplo": [
+    "panturrilha_em_pe_1.png",
+    "panturrilha_em_pe_2.png"
+   ]
   },
   {
    "id": "panturrilha_leg",
@@ -1518,7 +1786,11 @@
     "Amplitude completa."
    ],
    "foto": null,
-   "video": "panturrilha no leg press execução"
+   "video": "panturrilha no leg press execução",
+   "exemplo": [
+    "panturrilha_leg_1.png",
+    "panturrilha_leg_2.png"
+   ]
   },
   {
    "id": "abdominal_polia",
@@ -1537,7 +1809,8 @@
     "Não sente nos calcanhares."
    ],
    "foto": null,
-   "video": "abdominal na polia ajoelhado execução"
+   "video": "abdominal na polia ajoelhado execução",
+   "exemplo": []
   },
   {
    "id": "elevacao_pernas",
@@ -1556,7 +1829,8 @@
     "Comece com joelhos dobrados."
    ],
    "foto": null,
-   "video": "elevação de pernas na paralela execução"
+   "video": "elevação de pernas na paralela execução",
+   "exemplo": []
   },
   {
    "id": "abdominal_obliquo",
@@ -1575,7 +1849,11 @@
     "Lombar no chão."
    ],
    "foto": null,
-   "video": "Abdominal oblíquo (bicicleta) execução correta"
+   "video": "Abdominal oblíquo (bicicleta) execução correta",
+   "exemplo": [
+    "abdominal_obliquo_1.png",
+    "abdominal_obliquo_2.png"
+   ]
   },
   {
    "id": "prancha_lateral",
@@ -1594,7 +1872,11 @@
     "Joelho de baixo no chão deixa mais fácil."
    ],
    "foto": null,
-   "video": "Prancha lateral execução correta"
+   "video": "Prancha lateral execução correta",
+   "exemplo": [
+    "prancha_lateral_1.png",
+    "prancha_lateral_2.png"
+   ]
   },
   {
    "id": "abdominal_remador",
@@ -1613,7 +1895,8 @@
     "Se doer a lombar, faça só o supra."
    ],
    "foto": null,
-   "video": "Abdominal remador execução correta"
+   "video": "Abdominal remador execução correta",
+   "exemplo": []
   },
   {
    "id": "roda_abdominal",
@@ -1632,7 +1915,11 @@
     "Movimento lento."
    ],
    "foto": null,
-   "video": "Roda abdominal execução correta"
+   "video": "Roda abdominal execução correta",
+   "exemplo": [
+    "roda_abdominal_1.png",
+    "roda_abdominal_2.png"
+   ]
   },
   {
    "id": "bicicleta",
@@ -1651,7 +1938,8 @@
     "Hidrate-se."
    ],
    "foto": null,
-   "video": "bicicleta ergométrica como regular e usar"
+   "video": "bicicleta ergométrica como regular e usar",
+   "exemplo": []
   },
   {
    "id": "eliptico",
@@ -1670,7 +1958,8 @@
     "Não fique na ponta dos pés."
    ],
    "foto": null,
-   "video": "elíptico transport como usar"
+   "video": "elíptico transport como usar",
+   "exemplo": []
   },
   {
    "id": "escada",
@@ -1689,7 +1978,8 @@
     "É intenso: comece com poucos minutos."
    ],
    "foto": null,
-   "video": "simulador de escada academia como usar"
+   "video": "simulador de escada academia como usar",
+   "exemplo": []
   },
   {
    "id": "remo_ergometro",
@@ -1708,7 +1998,8 @@
     "Não puxe só com os braços."
    ],
    "foto": null,
-   "video": "remo ergômetro técnica execução"
+   "video": "remo ergômetro técnica execução",
+   "exemplo": []
   },
   {
    "id": "corda",
@@ -1727,7 +2018,8 @@
     "Comece devagar."
    ],
    "foto": null,
-   "video": "Pular corda execução correta"
+   "video": "Pular corda execução correta",
+   "exemplo": []
   }
  ],
  "fichas": [

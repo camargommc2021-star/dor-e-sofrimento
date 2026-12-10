@@ -66,6 +66,8 @@ fun HomeScreen(
         filtered.groupBy { it.group }.toSortedMap(compareBy { g -> guide.groups.indexOf(g).let { if (it < 0) 999 else it } })
     }
     val ficha = guide.fichas.getOrNull(selected) ?: guide.fichas.first()
+    var showCredits by remember { mutableStateOf(false) }
+    if (showCredits) CreditsDialog { showCredits = false }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         LazyColumn(
@@ -76,9 +78,14 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "header") {
-                Column(Modifier.padding(top = 8.dp, start = 4.dp)) {
-                    Text("SEU TREINO NA ACADEMIA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                    Text("Guia do Treino", style = MaterialTheme.typography.headlineLarge)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text("SEU TREINO NA ACADEMIA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                        Text("Guia do Treino", style = MaterialTheme.typography.headlineLarge)
+                    }
+                    IconButton(onClick = { showCredits = true }) {
+                        Icon(Icons.Default.Info, contentDescription = "Sobre e créditos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
             item(key = "tabs") {
@@ -210,6 +217,8 @@ fun HomeScreen(
 
 @Composable
 private fun ExerciseRow(number: Int?, exercise: GuideExercise, prescription: String?, photo: Photo?, onClick: () -> Unit) {
+    val thumb = photo ?: exercise.exampleModels.lastOrNull()?.let { Photo(it, null) }
+    val isDrawing = photo == null && thumb != null
     Card(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
@@ -218,7 +227,7 @@ private fun ExerciseRow(number: Int?, exercise: GuideExercise, prescription: Str
     ) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box {
-                Thumb(photo, 76.dp)
+                Thumb(thumb, 76.dp, drawing = isDrawing)
                 if (number != null) Box(
                     Modifier
                         .padding(4.dp)
@@ -523,6 +532,11 @@ fun ExerciseScreen(
                 }
             }
 
+            // ---- Exemplo do movimento (ilustração animada) ----
+            if (ex.examples.isNotEmpty()) {
+                item(key = "example") { ExampleCard(ex.exampleModels) }
+            }
+
             // ---- Músculos ----
             item(key = "muscles") {
                 InfoCard(Icons.Default.AccessibilityNew, "Músculos trabalhados") {
@@ -631,4 +645,99 @@ private fun openVideo(context: android.content.Context, query: String) {
     } catch (e: ActivityNotFoundException) {
         Toast.makeText(context, "Não encontrei um app para abrir o vídeo", Toast.LENGTH_SHORT).show()
     }
+}
+
+/** Ilustração do movimento: alterna início e fim como uma animação. Toque para pausar. */
+@Composable
+private fun ExampleCard(frames: List<String>) {
+    var frame by remember { mutableIntStateOf(0) }
+    var playing by remember { mutableStateOf(true) }
+    LaunchedEffect(playing, frames) {
+        while (playing && frames.size > 1) {
+            kotlinx.coroutines.delay(1100)
+            frame = (frame + 1) % frames.size
+        }
+    }
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Default.Animation, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp)) }
+                Spacer(Modifier.width(10.dp))
+                Text("Exemplo do movimento", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                IconButton(onClick = { playing = !playing }) {
+                    Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = if (playing) "Pausar" else "Animar")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1.1f)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(Color.White)
+                    .clickable { playing = !playing },
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.animation.Crossfade(targetState = frame, label = "frame") { f ->
+                    AsyncImage(
+                        model = frames.getOrNull(f),
+                        contentDescription = if (f == 0) "Posição inicial" else "Posição final",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                frames.indices.forEach { i ->
+                    FilterChip(
+                        selected = frame == i,
+                        onClick = {
+                            playing = false
+                            frame = i
+                        },
+                        label = { Text(if (i == 0) "1 · Início" else "2 · Fim") },
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Ilustração: Everkinetic · CC BY-SA 4.0",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Créditos das ilustrações (exigidos pela licença CC BY-SA 4.0). */
+@Composable
+fun CreditsDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Sobre e créditos") },
+        text = {
+            Text(
+                "Guia do Treino – orientações gerais; confirme a execução com seu professor.\n\n" +
+                    "Ilustrações dos exercícios: Everkinetic (everkinetic.com, de Greg Priday), " +
+                    "via github.com/everkinetic/data, sob a licença Creative Commons " +
+                    "Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0). As imagens foram convertidas " +
+                    "para tons de cinza e reduzidas, e continuam sob a mesma licença.\n\n" +
+                    "Fotos dos aparelhos: tiradas por você."
+            )
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Fechar") } },
+    )
 }

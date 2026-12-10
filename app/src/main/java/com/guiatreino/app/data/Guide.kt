@@ -109,6 +109,14 @@ class PhotoStore(private val context: Context) {
         PhotoStorage.deleteFile(path)
     }
 
+    /** Troca todas as fotos (ao restaurar um backup). */
+    fun restore(map: Map<String, List<String>>) {
+        sp.edit().clear().apply {
+            map.forEach { (k, v) -> putString(k, JSONArray(v).toString()) }
+        }.apply()
+        _photos.value = map
+    }
+
     /** Suas fotos primeiro; depois a que já vem no app. */
     fun photosFor(exercise: GuideExercise, map: Map<String, List<String>>): List<Photo> =
         map[exercise.id].orEmpty().map { Photo(File(it), it) } +

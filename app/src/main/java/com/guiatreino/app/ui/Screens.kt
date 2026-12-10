@@ -47,15 +47,19 @@ fun HomeScreen(
     guide: Guide,
     photosOf: (GuideExercise) -> List<Photo>,
     tab: Int,
-    onTab: (Int) -> Unit,
     selected: Int,
     onSelect: (Int) -> Unit,
-    onOpen: (exerciseId: String, fichaIndex: Int) -> Unit,
+    onOpen: (exerciseId: String, fichaIndex: Int, itemIndex: Int) -> Unit,
+    onRenameFicha: (Int, String) -> Unit,
+    onDeleteFicha: (Int) -> Unit,
+    onApplySeriesToAll: (Int, String) -> Unit,
+    onGoImport: () -> Unit,
+    bottomBar: @Composable () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var group by rememberSaveable { mutableStateOf<String?>(null) }
     val q = query.trim()
-    val filtered = remember(q, group) {
+    val filtered = remember(q, group, guide) {
         guide.sortedExercises.filter { e ->
             (group == null || e.group == group) &&
                 (q.isEmpty() || e.name.contains(q, ignoreCase = true) || e.group.contains(q, ignoreCase = true) ||
@@ -65,11 +69,16 @@ fun HomeScreen(
     val byGroup = remember(filtered) {
         filtered.groupBy { it.group }.toSortedMap(compareBy { g -> guide.groups.indexOf(g).let { if (it < 0) 999 else it } })
     }
-    val ficha = guide.fichas.getOrNull(selected) ?: guide.fichas.first()
+    val ficha = guide.fichas.getOrNull(selected) ?: guide.fichas.firstOrNull()
+    val fichaIndex = if (ficha == null) -1 else guide.fichas.indexOf(ficha)
     var showCredits by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    var allSeries by remember { mutableStateOf(false) }
     if (showCredits) CreditsDialog { showCredits = false }
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = bottomBar) { padding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -80,26 +89,16 @@ fun HomeScreen(
             item(key = "header") {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text("SEU TREINO NA ACADEMIA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                        Text("Guia do Treino", style = MaterialTheme.typography.headlineLarge)
+                        Text(
+                            if (tab == 0) "${guide.exercises.size} EXERCÍCIOS" else "SEU TREINO NA ACADEMIA",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                        Text(if (tab == 0) "Exercícios" else "Minhas fichas", style = MaterialTheme.typography.headlineLarge)
                     }
                     IconButton(onClick = { showCredits = true }) {
                         Icon(Icons.Default.Info, contentDescription = "Sobre e créditos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                }
-            }
-            item(key = "tabs") {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = tab == 0,
-                        onClick = { onTab(0) },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2),
-                    ) { Text("Exercícios (${guide.exercises.size})") }
-                    SegmentedButton(
-                        selected = tab == 1,
-                        onClick = { onTab(1) },
-                        shape = SegmentedButtonDefaults.itemShape(1, 2),
-                    ) { Text("Minhas fichas") }
                 }
             }
 
@@ -156,8 +155,30 @@ fun HomeScreen(
                     }
                     items(list, key = { "e_${it.id}" }) { ex ->
                         ExerciseRow(number = null, exercise = ex, prescription = null, photo = photosOf(ex).firstOrNull()) {
-                            onOpen(ex.id, -1)
+                            onOpen(ex.id, -1, -1)
                         }
+                    }
+                }
+            } else if (ficha == null) {
+                // ---------- Sem fichas ----------
+                item(key = "noFichas") {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Icon(Icons.Default.Assignment, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
+                        Spacer(Modifier.height(10.dp))
+                        Text("Nenhuma ficha", style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            "Importe suas fichas de um print, PDF ou texto.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Button(onClick = onGoImport) { Text("Importar fichas") }
                     }
                 }
             } else {
@@ -165,22 +186,25 @@ fun HomeScreen(
                 item(key = "fichas") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         itemsIndexed(guide.fichas) { i, f ->
-                            val isSel = i == selected
+                            val isSel = i == fichaIndex
+                            val short = f.name.removePrefix("Treino ").trim()
                             Column(
                                 Modifier
-                                    .width(132.dp)
+                                    .widthIn(min = 92.dp, max = 160.dp)
                                     .clip(MaterialTheme.shapes.large)
                                     .background(if (isSel) Brand.Gradient else Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.surfaceContainer)))
                                     .clickable { onSelect(i) }
                                     .padding(14.dp),
                             ) {
                                 Text(
-                                    f.name.substringAfterLast(' '),
-                                    style = MaterialTheme.typography.headlineMedium,
+                                    short,
+                                    style = if (short.length <= 3) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleMedium,
                                     color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    f.focus,
+                                    f.focus.ifBlank { "${f.items.size} exercícios" },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (isSel) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -191,26 +215,104 @@ fun HomeScreen(
                     }
                 }
                 item(key = "title") {
-                    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
-                        Text("${ficha.name} · ${ficha.focus}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                        Text(
-                            "${ficha.items.size} exercícios",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp, start = 4.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                listOf(ficha.name, ficha.focus).filter { it.isNotBlank() }.joinToString(" · "),
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                            Text(
+                                "${ficha.items.size} exercícios · toque para ver e editar as séries",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Box {
+                            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "Opções da ficha") }
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("Mudar séries de todos") },
+                                    leadingIcon = { Icon(Icons.Default.Repeat, contentDescription = null) },
+                                    onClick = {
+                                        menu = false
+                                        allSeries = true
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Renomear ficha") },
+                                    leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                    onClick = {
+                                        menu = false
+                                        renaming = true
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Apagar ficha") },
+                                    leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                                    onClick = {
+                                        menu = false
+                                        deleting = true
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
-                itemsIndexed(ficha.items, key = { i, it -> "f${selected}_${i}_${it.exerciseId}" }) { i, item ->
+                itemsIndexed(ficha.items, key = { i, it -> "f${fichaIndex}_${i}_${it.exerciseId}" }) { i, item ->
                     val ex = guide.exercises[item.exerciseId] ?: return@itemsIndexed
                     ExerciseRow(
                         number = i + 1,
                         exercise = ex,
                         prescription = item.prescription,
                         photo = photosOf(ex).firstOrNull(),
-                        onClick = { onOpen(ex.id, selected) },
+                        onClick = { onOpen(ex.id, fichaIndex, i) },
                     )
                 }
             }
+        }
+    }
+
+    if (ficha != null) {
+        if (renaming) {
+            var name by remember { mutableStateOf(ficha.name) }
+            AlertDialog(
+                onDismissRequest = { renaming = false },
+                title = { Text("Renomear ficha") },
+                text = { OutlinedTextField(value = name, onValueChange = { name = it.take(50) }, singleLine = true) },
+                confirmButton = {
+                    Button(onClick = {
+                        renaming = false
+                        onRenameFicha(fichaIndex, name.trim())
+                    }, enabled = name.isNotBlank()) { Text("Salvar") }
+                },
+                dismissButton = { TextButton(onClick = { renaming = false }) { Text("Cancelar") } },
+            )
+        }
+        if (deleting) {
+            AlertDialog(
+                onDismissRequest = { deleting = false },
+                title = { Text("Apagar \"${ficha.name}\"?") },
+                text = { Text("Os exercícios e as fotos continuam salvos.") },
+                confirmButton = {
+                    Button(onClick = {
+                        deleting = false
+                        onDeleteFicha(fichaIndex)
+                    }) { Text("Apagar") }
+                },
+                dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancelar") } },
+            )
+        }
+        if (allSeries) {
+            SeriesEditorDialog(
+                title = "Séries de todos os exercícios",
+                subtitle = "Vale para todos de \"${ficha.name}\", menos cardio por tempo.",
+                initial = "3 × 15/12/10",
+                onSave = {
+                    allSeries = false
+                    onApplySeriesToAll(fichaIndex, it)
+                },
+                onDismiss = { allSeries = false },
+            )
         }
     }
 }
@@ -335,12 +437,14 @@ fun ExerciseScreen(
     guide: Guide,
     exerciseId: String,
     fichaIndex: Int?,
+    itemIndex: Int?,
     photosOf: (GuideExercise) -> List<Photo>,
     onAddPhoto: (String, Uri) -> Unit,
     onDeletePhoto: (String, Photo) -> Unit,
     onReplacePhoto: (String, String, Uri) -> Unit,
     onSearchWeb: (String) -> Unit,
-    onOpen: (String) -> Unit,
+    onEditPrescription: (fichaIndex: Int, itemIndex: Int, prescription: String) -> Unit,
+    onOpen: (exerciseId: String, itemIndex: Int) -> Unit,
     onBack: () -> Unit,
 ) {
     val ex = guide.exercises[exerciseId] ?: run {
@@ -360,10 +464,15 @@ fun ExerciseScreen(
 
     // Posição na ficha (para "anterior / próximo")
     val ficha = fichaIndex?.let { guide.fichas.getOrNull(it) }
-    val pos = ficha?.items?.indexOfFirst { it.exerciseId == ex.id } ?: -1
+    val pos = when {
+        ficha == null -> -1
+        itemIndex != null && ficha.items.getOrNull(itemIndex)?.exerciseId == ex.id -> itemIndex
+        else -> ficha.items.indexOfFirst { it.exerciseId == ex.id }
+    }
     val prescription = ficha?.items?.getOrNull(pos)?.prescription
-    val prev = if (ficha != null && pos > 0) ficha.items[pos - 1].exerciseId else null
-    val next = if (ficha != null && pos >= 0 && pos < ficha.items.lastIndex) ficha.items[pos + 1].exerciseId else null
+    val prev = if (ficha != null && pos > 0) ficha.items[pos - 1].exerciseId to (pos - 1) else null
+    val next = if (ficha != null && pos >= 0 && pos < ficha.items.lastIndex) ficha.items[pos + 1].exerciseId to (pos + 1) else null
+    var editingSeries by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -396,11 +505,11 @@ fun ExerciseScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        OutlinedButton(onClick = { prev?.let(onOpen) }, enabled = prev != null, modifier = Modifier.weight(1f)) {
+                        OutlinedButton(onClick = { prev?.let { onOpen(it.first, it.second) } }, enabled = prev != null, modifier = Modifier.weight(1f)) {
                             Icon(Icons.Default.ChevronLeft, contentDescription = null)
                             Text("Anterior")
                         }
-                        Button(onClick = { next?.let(onOpen) }, enabled = next != null, modifier = Modifier.weight(1f)) {
+                        Button(onClick = { next?.let { onOpen(it.first, it.second) } }, enabled = next != null, modifier = Modifier.weight(1f)) {
                             Text("Próximo")
                             Icon(Icons.Default.ChevronRight, contentDescription = null)
                         }
@@ -517,6 +626,13 @@ fun ExerciseScreen(
                 }
             }
 
+            // ---- Séries desta ficha (editável) ----
+            if (ficha != null && pos >= 0 && prescription != null) {
+                item(key = "series") {
+                    SeriesCard(prescription) { editingSeries = true }
+                }
+            }
+
             // ---- Vídeo de exemplo ----
             item(key = "video") {
                 Button(
@@ -539,14 +655,14 @@ fun ExerciseScreen(
             }
 
             // ---- Músculos ----
-            item(key = "muscles") {
+            if (ex.muscles.isNotBlank()) item(key = "muscles") {
                 InfoCard(Icons.Default.AccessibilityNew, "Músculos trabalhados") {
                     Text(ex.muscles, style = MaterialTheme.typography.bodyLarge)
                 }
             }
 
             // ---- Como fazer ----
-            item(key = "steps") {
+            if (ex.steps.isNotEmpty()) item(key = "steps") {
                 InfoCard(Icons.Default.FormatListNumbered, "Como fazer") {
                     ex.steps.forEachIndexed { i, step ->
                         Row(Modifier.padding(vertical = 6.dp)) {
@@ -567,7 +683,7 @@ fun ExerciseScreen(
             }
 
             // ---- Dicas ----
-            item(key = "tips") {
+            if (ex.tips.isNotEmpty()) item(key = "tips") {
                 InfoCard(Icons.Default.Lightbulb, "Dicas e cuidados", accent = MaterialTheme.colorScheme.tertiary) {
                     ex.tips.forEach { tip ->
                         Row(Modifier.padding(vertical = 4.dp)) {
@@ -596,6 +712,19 @@ fun ExerciseScreen(
                 )
             }
         }
+    }
+
+    if (editingSeries && ficha != null && fichaIndex != null && pos >= 0) {
+        SeriesEditorDialog(
+            title = "Séries · ${ex.name}",
+            subtitle = ficha.name,
+            initial = prescription ?: "3 × 15",
+            onSave = {
+                editingSeries = false
+                onEditPrescription(fichaIndex, pos, it)
+            },
+            onDismiss = { editingSeries = false },
+        )
     }
 
     viewerIndex?.let { idx ->

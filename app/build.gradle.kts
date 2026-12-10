@@ -13,8 +13,13 @@ android {
         applicationId = "com.guiatreino.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
+
+        // Só processadores de celular (deixa o APK menor)
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     // Chave fixa: cada APK novo instala por cima do anterior sem apagar as fotos
@@ -64,6 +69,9 @@ dependencies {
 
     // Fotos
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // Leitura de texto de prints, fotos e PDFs (no próprio celular)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 
     // Recorte de fotos (livre, proporções e girar)
     implementation("com.vanniktech:android-image-cropper:4.6.0")

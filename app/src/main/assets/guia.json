@@ -1,0 +1,725 @@
+{
+ "exercicios": [
+  {
+   "id": "esteira",
+   "nome": "Esteira",
+   "grupo": "Cardio",
+   "musculos": "Coração e pulmões, pernas",
+   "passos": [
+    "Suba com a esteira parada e segure nas laterais.",
+    "Comece devagar (caminhada) por 1 a 2 minutos para aquecer.",
+    "Aumente a velocidade aos poucos até um ritmo em que ainda consiga falar frases curtas.",
+    "No final, reduza a velocidade por 1 a 2 minutos antes de parar."
+   ],
+   "dicas": [
+    "Olhe para frente e mantenha o tronco ereto.",
+    "Evite ficar segurando no painel o tempo todo: solte os braços.",
+    "Nos 5 min iniciais o objetivo é aquecer, não cansar."
+   ],
+   "foto": null,
+   "video": "esteira aquecimento como usar"
+  },
+  {
+   "id": "abdominal_curto_solo",
+   "nome": "Abdominal curto solo",
+   "grupo": "Abdômen",
+   "musculos": "Reto abdominal (parte de cima)",
+   "passos": [
+    "Deite de costas, joelhos dobrados e pés apoiados no chão.",
+    "Mãos atrás da cabeça ou cruzadas no peito.",
+    "Solte o ar e tire só os ombros do chão, enrolando o tronco.",
+    "Segure 1 segundo e desça devagar, sem encostar a cabeça totalmente."
+   ],
+   "dicas": [
+    "Não puxe o pescoço com as mãos.",
+    "O movimento é curto: a lombar fica no chão.",
+    "Imagine aproximar as costelas do quadril."
+   ],
+   "foto": null,
+   "video": "abdominal supra curto solo execução"
+  },
+  {
+   "id": "remada_cavalinho",
+   "nome": "Remada cavalinho fechada",
+   "grupo": "Costas",
+   "musculos": "Dorsais, trapézio médio, romboides, bíceps",
+   "passos": [
+    "Suba na máquina e apoie o peito na almofada (se houver), com os pés firmes.",
+    "Segure as pegadas fechadas (mãos próximas, palmas viradas uma para a outra).",
+    "Com a coluna neutra, puxe as pegadas em direção ao abdômen levando os cotovelos para trás.",
+    "Aperte as escápulas no final e volte devagar até esticar os braços."
+   ],
+   "dicas": [
+    "Não arredonde as costas nem dê tranco com o corpo.",
+    "Quem puxa são as costas: pense em levar os cotovelos para trás.",
+    "Controle a volta, sem deixar o peso cair."
+   ],
+   "foto": "remada_cavalinho_fechada.jpg",
+   "video": "remada cavalinho articulada pegada fechada execução"
+  },
+  {
+   "id": "puxada_articulada",
+   "nome": "Puxada alta articulada",
+   "grupo": "Costas",
+   "musculos": "Dorsais (largura das costas), bíceps",
+   "passos": [
+    "Sente e prenda as pernas sob o apoio dos joelhos.",
+    "Segure as pegadas com os braços esticados.",
+    "Puxe para baixo levando os cotovelos em direção ao corpo, até as mãos ficarem na altura do queixo/peito.",
+    "Suba devagar até esticar os braços de novo."
+   ],
+   "dicas": [
+    "Mantenha o peito aberto e a coluna reta, sem jogar o tronco para trás.",
+    "Não puxe atrás da nuca.",
+    "Desça os ombros antes de puxar (afaste-os das orelhas)."
+   ],
+   "foto": "puxada_alta_articulada.jpg",
+   "video": "puxada alta articulada máquina execução"
+  },
+  {
+   "id": "puxada_triangulo",
+   "nome": "Puxada alta triângulo",
+   "grupo": "Costas",
+   "musculos": "Dorsais, bíceps, parte baixa do trapézio",
+   "passos": [
+    "Encaixe o triângulo no cabo do pulley alto e sente com as coxas presas no apoio.",
+    "Segure o triângulo com as palmas viradas uma para a outra.",
+    "Incline o tronco levemente para trás e puxe o triângulo até a parte de cima do peito.",
+    "Suba controlando até esticar os braços."
+   ],
+   "dicas": [
+    "Leve os cotovelos para baixo e para trás, rentes ao corpo.",
+    "Não balance o tronco para ajudar.",
+    "Peito para frente, como se fosse encostar o triângulo nele."
+   ],
+   "foto": null,
+   "video": "puxada alta triângulo pulley execução"
+  },
+  {
+   "id": "biceps_maquina",
+   "nome": "Bíceps máquina",
+   "grupo": "Bíceps",
+   "musculos": "Bíceps, braquial",
+   "passos": [
+    "Ajuste o banco para o cotovelo ficar alinhado com o eixo da máquina.",
+    "Apoie os braços na almofada e segure as pegadas com as palmas para cima.",
+    "Dobre os cotovelos trazendo as pegadas em direção aos ombros.",
+    "Desça devagar até quase esticar os braços."
+   ],
+   "dicas": [
+    "Não tire os cotovelos da almofada.",
+    "Evite usar o tronco para dar impulso.",
+    "A descida lenta é metade do exercício."
+   ],
+   "foto": null,
+   "video": "rosca bíceps máquina execução"
+  },
+  {
+   "id": "biceps_martelo",
+   "nome": "Bíceps martelo",
+   "grupo": "Bíceps",
+   "musculos": "Braquiorradial, braquial, bíceps",
+   "passos": [
+    "Em pé, um halter em cada mão, braços ao lado do corpo.",
+    "Palmas viradas uma para a outra (como quem segura um martelo).",
+    "Dobre os cotovelos levando os halteres até a altura dos ombros.",
+    "Desça devagar até esticar os braços."
+   ],
+   "dicas": [
+    "Cotovelos colados ao corpo o tempo todo.",
+    "Não balance o tronco.",
+    "Pode fazer alternado ou os dois juntos."
+   ],
+   "foto": null,
+   "video": "rosca martelo halteres execução"
+  },
+  {
+   "id": "rosca_inversa",
+   "nome": "Rosca inversa halteres",
+   "grupo": "Bíceps",
+   "musculos": "Antebraço (extensores), braquiorradial, bíceps",
+   "passos": [
+    "Em pé, um halter em cada mão, palmas viradas para trás (pegada pronada).",
+    "Cotovelos colados ao corpo.",
+    "Dobre os cotovelos subindo os halteres sem girar os punhos.",
+    "Desça devagar."
+   ],
+   "dicas": [
+    "Use carga menor que na rosca normal.",
+    "Punhos firmes e retos, sem dobrar.",
+    "Movimento controlado, sem impulso."
+   ],
+   "foto": null,
+   "video": "rosca inversa halteres execução"
+  },
+  {
+   "id": "abdominal_prancha",
+   "nome": "Abdominal prancha",
+   "grupo": "Abdômen",
+   "musculos": "Todo o abdômen (core), lombar, ombros",
+   "passos": [
+    "Apoie os antebraços no chão, cotovelos abaixo dos ombros.",
+    "Estique as pernas e apoie as pontas dos pés.",
+    "Deixe o corpo em linha reta da cabeça aos calcanhares.",
+    "Segure a posição respirando normalmente pelo tempo combinado."
+   ],
+   "dicas": [
+    "Não deixe o quadril cair nem subir demais.",
+    "Contraia o abdômen e os glúteos.",
+    "Olhe para o chão para manter o pescoço alinhado."
+   ],
+   "foto": null,
+   "video": "prancha abdominal isometria execução correta"
+  },
+  {
+   "id": "abdominal_infra",
+   "nome": "Abdominal infra solo",
+   "grupo": "Abdômen",
+   "musculos": "Reto abdominal (parte de baixo)",
+   "passos": [
+    "Deite de costas com as pernas esticadas ou levemente dobradas, mãos sob o quadril ou ao lado do corpo.",
+    "Suba as pernas até o quadril formar 90°.",
+    "Use o abdômen para tirar levemente o quadril do chão no final.",
+    "Desça as pernas devagar sem deixar a lombar sair do chão."
+   ],
+   "dicas": [
+    "Se a lombar arquear, dobre mais os joelhos.",
+    "Não jogue as pernas: o movimento é lento.",
+    "Solte o ar ao subir."
+   ],
+   "foto": null,
+   "video": "abdominal infra solo execução"
+  },
+  {
+   "id": "supino_maquina",
+   "nome": "Supino máquina",
+   "grupo": "Peito",
+   "musculos": "Peitoral, ombro (frente), tríceps",
+   "passos": [
+    "Ajuste o banco para as pegadas ficarem na altura do meio do peito.",
+    "Costas e cabeça apoiadas, pés firmes no chão.",
+    "Empurre as pegadas para frente até quase esticar os braços.",
+    "Volte devagar até sentir o peito alongar."
+   ],
+   "dicas": [
+    "Não tire as costas do encosto.",
+    "Não trave totalmente os cotovelos no final.",
+    "Ombros para trás e para baixo durante todo o movimento."
+   ],
+   "foto": null,
+   "video": "supino máquina articulada execução"
+  },
+  {
+   "id": "crucifixo_maquina",
+   "nome": "Crucifixo máquina",
+   "grupo": "Peito",
+   "musculos": "Peitoral",
+   "passos": [
+    "Ajuste o banco para os braços ficarem na altura do peito.",
+    "Costas apoiadas, cotovelos levemente dobrados.",
+    "Feche os braços à frente do peito como num abraço.",
+    "Abra devagar até sentir o peito alongar, sem passar da linha do corpo."
+   ],
+   "dicas": [
+    "Mantenha a mesma dobra no cotovelo do início ao fim.",
+    "Não deixe o peso bater na volta.",
+    "Aperte o peito por 1 segundo quando as mãos se encontrarem."
+   ],
+   "foto": null,
+   "video": "crucifixo máquina peck deck execução"
+  },
+  {
+   "id": "supino_inclinado_halteres",
+   "nome": "Supino inclinado halteres",
+   "grupo": "Peito",
+   "musculos": "Peitoral (parte de cima), ombro (frente), tríceps",
+   "passos": [
+    "Ajuste o banco inclinado (cerca de 30°) e sente com um halter em cada mão.",
+    "Deite apoiando as costas e leve os halteres à altura do peito, cotovelos um pouco abaixo da linha dos ombros.",
+    "Empurre os halteres para cima até quase esticar os braços.",
+    "Desça devagar até a altura do peito."
+   ],
+   "dicas": [
+    "Pés firmes no chão e escápulas encostadas no banco.",
+    "Não bata um halter no outro lá em cima.",
+    "Cotovelos a uns 45° do corpo, não abertos demais."
+   ],
+   "foto": null,
+   "video": "supino inclinado com halteres execução"
+  },
+  {
+   "id": "triceps_maquina",
+   "nome": "Tríceps máquina",
+   "grupo": "Tríceps",
+   "musculos": "Tríceps",
+   "passos": [
+    "Ajuste o banco e apoie os braços (ou as costas) conforme o modelo da máquina.",
+    "Segure as pegadas com os cotovelos dobrados.",
+    "Estique os braços empurrando as pegadas para baixo.",
+    "Volte devagar até dobrar os cotovelos de novo."
+   ],
+   "dicas": [
+    "Os cotovelos ficam parados: só o antebraço se mexe.",
+    "Não use o corpo para empurrar.",
+    "Contraia o tríceps no final de cada repetição."
+   ],
+   "foto": null,
+   "video": "tríceps máquina execução"
+  },
+  {
+   "id": "triceps_corda",
+   "nome": "Tríceps corda",
+   "grupo": "Tríceps",
+   "musculos": "Tríceps",
+   "passos": [
+    "Encaixe a corda no pulley alto e segure uma ponta em cada mão.",
+    "Fique em pé, tronco levemente inclinado, cotovelos colados ao corpo.",
+    "Estique os braços para baixo e abra a corda no final.",
+    "Volte devagar até os antebraços ficarem um pouco acima de paralelos ao chão."
+   ],
+   "dicas": [
+    "Não deixe os cotovelos irem para frente.",
+    "Não balance o tronco.",
+    "Abrir a corda no final aumenta a contração."
+   ],
+   "foto": null,
+   "video": "tríceps corda pulley execução"
+  },
+  {
+   "id": "lombar_maquina",
+   "nome": "Lombar máquina",
+   "grupo": "Costas",
+   "musculos": "Lombar (eretores da coluna), glúteos",
+   "passos": [
+    "Ajuste a máquina para a almofada ficar na altura da bacia e o corpo apoiado.",
+    "Cruze os braços no peito.",
+    "Desça o tronco devagar, mantendo a coluna alinhada.",
+    "Suba até o corpo ficar em linha reta, sem passar disso."
+   ],
+   "dicas": [
+    "Não estenda demais (não arqueie para trás no final).",
+    "Movimento lento e controlado.",
+    "Se sentir dor na coluna, pare e fale com o professor."
+   ],
+   "foto": "lombar_maquina.jpg",
+   "video": "cadeira lombar extensão lombar máquina execução"
+  },
+  {
+   "id": "abdominal_maquina",
+   "nome": "Abdominal máquina",
+   "grupo": "Abdômen",
+   "musculos": "Reto abdominal",
+   "passos": [
+    "Ajuste o banco e a carga, sente com as costas apoiadas.",
+    "Segure as pegadas (ou apoie os braços nas almofadas).",
+    "Enrole o tronco para frente usando o abdômen.",
+    "Volte devagar sem deixar o peso encostar."
+   ],
+   "dicas": [
+    "Quem faz força é o abdômen, não os braços.",
+    "Solte o ar ao fechar.",
+    "Prefira carga menor e movimento completo."
+   ],
+   "foto": null,
+   "video": "abdominal máquina execução"
+  },
+  {
+   "id": "elevacao_frontal",
+   "nome": "Elevação frontal halter",
+   "grupo": "Ombros",
+   "musculos": "Ombro (parte da frente)",
+   "passos": [
+    "Em pé, um halter em cada mão à frente das coxas.",
+    "Cotovelos levemente dobrados.",
+    "Suba os halteres à frente até a altura dos ombros.",
+    "Desça devagar."
+   ],
+   "dicas": [
+    "Não passe da altura dos ombros.",
+    "Não balance o corpo para subir.",
+    "Pode fazer alternado ou os dois juntos."
+   ],
+   "foto": null,
+   "video": "elevação frontal com halteres execução"
+  },
+  {
+   "id": "desenvolvimento_maquina",
+   "nome": "Desenvolvimento máquina",
+   "grupo": "Ombros",
+   "musculos": "Ombros, tríceps",
+   "passos": [
+    "Ajuste o banco para as pegadas ficarem na altura dos ombros.",
+    "Costas apoiadas no encosto, pés firmes.",
+    "Empurre as pegadas para cima até quase esticar os braços.",
+    "Desça devagar até a altura das orelhas/ombros."
+   ],
+   "dicas": [
+    "Não arqueie a lombar para empurrar.",
+    "Não trave os cotovelos lá em cima.",
+    "Abdômen firme durante todo o movimento."
+   ],
+   "foto": "desenvolvimento_maquina.jpg",
+   "video": "desenvolvimento ombro máquina articulada execução"
+  },
+  {
+   "id": "crucifixo_invertido",
+   "nome": "Crucifixo invertido máquina",
+   "grupo": "Ombros",
+   "musculos": "Ombro (parte de trás), trapézio médio, romboides",
+   "passos": [
+    "Sente de frente para o encosto, peito apoiado.",
+    "Segure as pegadas com os braços à frente, cotovelos levemente dobrados.",
+    "Abra os braços para trás até ficarem alinhados com o corpo.",
+    "Volte devagar."
+   ],
+   "dicas": [
+    "Pense em afastar as mãos, não em puxar.",
+    "Ombros longe das orelhas.",
+    "Carga leve e controle valem mais aqui."
+   ],
+   "foto": null,
+   "video": "crucifixo invertido máquina voador inverso execução"
+  },
+  {
+   "id": "remada_alta_polia",
+   "nome": "Remada alta polia barra reta",
+   "grupo": "Ombros",
+   "musculos": "Ombros (lateral), trapézio",
+   "passos": [
+    "Encaixe a barra reta no pulley baixo e segure com as mãos na largura dos ombros.",
+    "Fique em pé, perto do aparelho, braços esticados.",
+    "Puxe a barra para cima rente ao corpo, levando os cotovelos para o alto, até a altura do peito.",
+    "Desça devagar."
+   ],
+   "dicas": [
+    "Os cotovelos ficam sempre acima das mãos.",
+    "Não suba além da linha dos ombros se sentir desconforto.",
+    "Não use impulso do corpo."
+   ],
+   "foto": null,
+   "video": "remada alta na polia barra reta execução"
+  },
+  {
+   "id": "elevacao_lateral",
+   "nome": "Elevação lateral halteres",
+   "grupo": "Ombros",
+   "musculos": "Ombro (parte lateral)",
+   "passos": [
+    "Em pé, um halter em cada mão ao lado do corpo.",
+    "Cotovelos levemente dobrados, tronco um pouco inclinado à frente.",
+    "Suba os braços para os lados até a altura dos ombros.",
+    "Desça devagar."
+   ],
+   "dicas": [
+    "Lidere o movimento com os cotovelos, não com as mãos.",
+    "Não suba os ombros em direção às orelhas.",
+    "Carga leve, sem balanço."
+   ],
+   "foto": null,
+   "video": "elevação lateral com halteres execução correta"
+  },
+  {
+   "id": "panturrilha_sentado",
+   "nome": "Panturrilha sentado aparelho",
+   "grupo": "Panturrilha",
+   "musculos": "Panturrilha (sóleo)",
+   "passos": [
+    "Sente e encaixe os joelhos sob o apoio, pontas dos pés na plataforma.",
+    "Solte a trava de segurança.",
+    "Suba os calcanhares o máximo que conseguir.",
+    "Desça devagar até alongar bem a panturrilha."
+   ],
+   "dicas": [
+    "Use a amplitude toda: alongar embaixo e subir bem.",
+    "Segure 1 segundo lá em cima.",
+    "Recoloque a trava ao terminar."
+   ],
+   "foto": null,
+   "video": "panturrilha sentado máquina execução"
+  },
+  {
+   "id": "agachamento_hack",
+   "nome": "Agachamento hack",
+   "grupo": "Pernas",
+   "musculos": "Quadríceps, glúteos",
+   "passos": [
+    "Encoste costas e ombros nas almofadas, pés na plataforma na largura do quadril.",
+    "Solte as travas de segurança.",
+    "Desça dobrando os joelhos até as coxas ficarem perto de 90°.",
+    "Empurre a plataforma com o pé inteiro para subir."
+   ],
+   "dicas": [
+    "Joelhos apontando na mesma direção dos pés.",
+    "Não tire os calcanhares da plataforma.",
+    "Não trave os joelhos no alto; trave a máquina ao terminar."
+   ],
+   "foto": null,
+   "video": "agachamento hack máquina execução"
+  },
+  {
+   "id": "leg_press",
+   "nome": "Leg press 45°",
+   "grupo": "Pernas",
+   "musculos": "Quadríceps, glúteos, posterior de coxa",
+   "passos": [
+    "Sente com as costas e o quadril bem apoiados.",
+    "Pés na plataforma na largura do quadril.",
+    "Solte as travas e desça a plataforma dobrando os joelhos até perto de 90°.",
+    "Empurre com o pé inteiro até quase esticar as pernas."
+   ],
+   "dicas": [
+    "Não deixe o quadril sair do banco na descida.",
+    "Nunca trave os joelhos esticados.",
+    "Joelhos alinhados com a ponta dos pés."
+   ],
+   "foto": null,
+   "video": "leg press 45 graus execução correta"
+  },
+  {
+   "id": "mesa_flexora",
+   "nome": "Mesa flexora",
+   "grupo": "Pernas",
+   "musculos": "Posterior de coxa",
+   "passos": [
+    "Deite de bruços com o apoio logo acima dos calcanhares.",
+    "Joelhos logo depois da borda do banco, segure as pegadas.",
+    "Dobre os joelhos trazendo os calcanhares em direção ao glúteo.",
+    "Desça devagar sem deixar o peso bater."
+   ],
+   "dicas": [
+    "Quadril colado no banco: não o levante.",
+    "Movimento controlado na descida.",
+    "Ajuste o rolo para não ficar na panturrilha."
+   ],
+   "foto": null,
+   "video": "mesa flexora execução"
+  },
+  {
+   "id": "cadeira_extensora",
+   "nome": "Cadeira extensora",
+   "grupo": "Pernas",
+   "musculos": "Quadríceps",
+   "passos": [
+    "Ajuste o encosto para o joelho ficar alinhado com o eixo da máquina.",
+    "Apoio na frente do tornozelo, segure as pegadas.",
+    "Estique as pernas até ficarem retas.",
+    "Desça devagar."
+   ],
+   "dicas": [
+    "Segure 1 segundo com a perna esticada.",
+    "Não dê tranco para subir.",
+    "Mantenha o quadril encostado no banco."
+   ],
+   "foto": null,
+   "video": "cadeira extensora execução"
+  },
+  {
+   "id": "cadeira_abdutora",
+   "nome": "Cadeira abdutora",
+   "grupo": "Glúteos",
+   "musculos": "Glúteo médio, lateral do quadril",
+   "passos": [
+    "Sente com as costas apoiadas e as pernas por dentro das almofadas.",
+    "Abra as pernas empurrando as almofadas para fora.",
+    "Segure 1 segundo aberto.",
+    "Feche devagar sem deixar o peso bater."
+   ],
+   "dicas": [
+    "Não use impulso.",
+    "Pode inclinar o tronco um pouco à frente para trabalhar mais o glúteo.",
+    "Movimento lento na volta."
+   ],
+   "foto": null,
+   "video": "cadeira abdutora execução"
+  },
+  {
+   "id": "cadeira_adutora",
+   "nome": "Cadeira adutora",
+   "grupo": "Pernas",
+   "musculos": "Adutores (parte interna da coxa)",
+   "passos": [
+    "Sente com as costas apoiadas e as pernas por fora das almofadas.",
+    "Ajuste a abertura inicial para algo confortável.",
+    "Feche as pernas apertando as almofadas.",
+    "Abra devagar."
+   ],
+   "dicas": [
+    "Não abra além do confortável.",
+    "Controle a volta.",
+    "Costas sempre encostadas."
+   ],
+   "foto": null,
+   "video": "cadeira adutora execução"
+  }
+ ],
+ "fichas": [
+  {
+   "nome": "Treino A",
+   "foco": "Costas e bíceps",
+   "itens": [
+    {
+     "exercicio": "esteira",
+     "prescricao": "5 min"
+    },
+    {
+     "exercicio": "abdominal_curto_solo",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "remada_cavalinho",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "puxada_articulada",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "puxada_triangulo",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "biceps_maquina",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "biceps_martelo",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "rosca_inversa",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "esteira",
+     "prescricao": "30 min"
+    }
+   ]
+  },
+  {
+   "nome": "Treino B",
+   "foco": "Peito e tríceps",
+   "itens": [
+    {
+     "exercicio": "esteira",
+     "prescricao": "5 min"
+    },
+    {
+     "exercicio": "abdominal_prancha",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "abdominal_infra",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "supino_maquina",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "crucifixo_maquina",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "supino_inclinado_halteres",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "triceps_maquina",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "triceps_corda",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "esteira",
+     "prescricao": "30 min"
+    }
+   ]
+  },
+  {
+   "nome": "Treino C",
+   "foco": "Ombros e lombar",
+   "itens": [
+    {
+     "exercicio": "esteira",
+     "prescricao": "5 min"
+    },
+    {
+     "exercicio": "lombar_maquina",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "abdominal_maquina",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "elevacao_frontal",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "desenvolvimento_maquina",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "crucifixo_invertido",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "remada_alta_polia",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "elevacao_lateral",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "esteira",
+     "prescricao": "30 min"
+    }
+   ]
+  },
+  {
+   "nome": "Treino D",
+   "foco": "Pernas",
+   "itens": [
+    {
+     "exercicio": "esteira",
+     "prescricao": "5 min"
+    },
+    {
+     "exercicio": "panturrilha_sentado",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "agachamento_hack",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "leg_press",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "mesa_flexora",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "cadeira_extensora",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "cadeira_abdutora",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "cadeira_adutora",
+     "prescricao": "3 × 15"
+    },
+    {
+     "exercicio": "esteira",
+     "prescricao": "30 min"
+    }
+   ]
+  }
+ ]
+}

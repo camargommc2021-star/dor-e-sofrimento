@@ -1,4 +1,4 @@
-package com.meutreino.app.data
+package com.guiatreino.app.data
 
 import android.content.Context
 import android.graphics.Bitmap

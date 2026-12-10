@@ -1,0 +1,551 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.guiatreino.app.ui
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.guiatreino.app.data.Guide
+import com.guiatreino.app.data.GuideExercise
+import com.guiatreino.app.data.Photo
+
+// ===================== Início: fichas =====================
+
+@Composable
+fun HomeScreen(
+    guide: Guide,
+    photosOf: (GuideExercise) -> List<Photo>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onOpen: (exerciseId: String, fichaIndex: Int) -> Unit,
+    onSearch: () -> Unit,
+) {
+    val ficha = guide.fichas.getOrNull(selected) ?: guide.fichas.first()
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item(key = "header") {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text("SEU TREINO NA ACADEMIA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                        Text("Guia do Treino", style = MaterialTheme.typography.headlineLarge)
+                    }
+                    FilledTonalIconButton(onClick = onSearch) {
+                        Icon(Icons.Default.Search, contentDescription = "Buscar exercício")
+                    }
+                }
+            }
+
+            item(key = "fichas") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    itemsIndexed(guide.fichas) { i, f ->
+                        val isSel = i == selected
+                        Column(
+                            Modifier
+                                .width(132.dp)
+                                .clip(MaterialTheme.shapes.large)
+                                .background(if (isSel) Brand.Gradient else Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.surfaceContainer)))
+                                .clickable { onSelect(i) }
+                                .padding(14.dp),
+                        ) {
+                            Text(
+                                f.name.substringAfterLast(' '),
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                f.focus,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isSel) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "title") {
+                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
+                    Text("${ficha.name} · ${ficha.focus}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Text(
+                        "${ficha.items.size} exercícios",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            itemsIndexed(ficha.items, key = { i, it -> "${selected}_${i}_${it.exerciseId}" }) { i, item ->
+                val ex = guide.exercises[item.exerciseId] ?: return@itemsIndexed
+                ExerciseRow(
+                    number = i + 1,
+                    exercise = ex,
+                    prescription = item.prescription,
+                    photo = photosOf(ex).firstOrNull(),
+                    onClick = { onOpen(ex.id, selected) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExerciseRow(number: Int, exercise: GuideExercise, prescription: String?, photo: Photo?, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box {
+                Thumb(photo, 76.dp)
+                Box(
+                    Modifier
+                        .padding(4.dp)
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.6f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("$number", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                }
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(exercise.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (prescription != null) Tag(prescription, MaterialTheme.colorScheme.primary)
+                    Tag(exercise.group, MaterialTheme.colorScheme.secondary)
+                }
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun Tag(text: String, color: Color, icon: ImageVector? = null) {
+    Row(
+        Modifier
+            .clip(CircleShape)
+            .background(color.copy(alpha = 0.15f))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelMedium, color = color)
+    }
+}
+
+// ===================== Busca =====================
+
+@Composable
+fun SearchScreen(
+    guide: Guide,
+    photosOf: (GuideExercise) -> List<Photo>,
+    onOpen: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val q = query.trim()
+    val results = remember(q) {
+        guide.sortedExercises.filter {
+            q.isEmpty() || it.name.contains(q, ignoreCase = true) || it.group.contains(q, ignoreCase = true) ||
+                it.muscles.contains(q, ignoreCase = true)
+        }
+    }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it.take(40) },
+                        placeholder = { Text("Exercício, grupo ou músculo") },
+                        singleLine = true,
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(end = 12.dp),
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            )
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (results.isEmpty()) {
+                item { Text("Nada encontrado.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            items(results, key = { it.id }) { ex ->
+                ExerciseRow(number = guide.sortedExercises.indexOf(ex) + 1, exercise = ex, prescription = null, photo = photosOf(ex).firstOrNull()) {
+                    onOpen(ex.id)
+                }
+            }
+        }
+    }
+}
+
+// ===================== Exercício: aparelho + como fazer =====================
+
+@Composable
+fun ExerciseScreen(
+    guide: Guide,
+    exerciseId: String,
+    fichaIndex: Int?,
+    photosOf: (GuideExercise) -> List<Photo>,
+    onAddPhoto: (String, Uri) -> Unit,
+    onDeletePhoto: (String, Photo) -> Unit,
+    onOpen: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    val ex = guide.exercises[exerciseId] ?: run {
+        LaunchedEffect(Unit) { onBack() }
+        return
+    }
+    val context = LocalContext.current
+    val photos = photosOf(ex)
+    val picker = rememberPhotoPicker { uri -> onAddPhoto(ex.id, uri) }
+    var viewerIndex by remember { mutableStateOf<Int?>(null) }
+
+    // Posição na ficha (para "anterior / próximo")
+    val ficha = fichaIndex?.let { guide.fichas.getOrNull(it) }
+    val pos = ficha?.items?.indexOfFirst { it.exerciseId == ex.id } ?: -1
+    val prescription = ficha?.items?.getOrNull(pos)?.prescription
+    val prev = if (ficha != null && pos > 0) ficha.items[pos - 1].exerciseId else null
+    val next = if (ficha != null && pos >= 0 && pos < ficha.items.lastIndex) ficha.items[pos + 1].exerciseId else null
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(ex.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (ficha != null && pos >= 0) {
+                            Text(
+                                "${ficha.name} · ${pos + 1} de ${ficha.items.size}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar") }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            )
+        },
+        bottomBar = {
+            if (ficha != null) {
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        OutlinedButton(onClick = { prev?.let(onOpen) }, enabled = prev != null, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.Default.ChevronLeft, contentDescription = null)
+                            Text("Anterior")
+                        }
+                        Button(onClick = { next?.let(onOpen) }, enabled = next != null, modifier = Modifier.weight(1f)) {
+                            Text("Próximo")
+                            Icon(Icons.Default.ChevronRight, contentDescription = null)
+                        }
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // ---- Foto do aparelho ----
+            item(key = "photo") {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(300.dp)
+                        .clip(MaterialTheme.shapes.extraLarge)
+                        .background(MaterialTheme.colorScheme.surfaceContainer),
+                ) {
+                    if (photos.isEmpty()) {
+                        Column(
+                            Modifier
+                                .fillMaxSize()
+                                .clickable { picker.camera() },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(64.dp)
+                                    .clip(CircleShape)
+                                    .background(Brand.Gradient),
+                                contentAlignment = Alignment.Center,
+                            ) { Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = Color.White) }
+                            Spacer(Modifier.height(10.dp))
+                            Text("Fotografe este aparelho", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Na próxima vez ele aparece aqui",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        val pager = rememberPagerState { photos.size }
+                        HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
+                            photos.getOrNull(page)?.let { p ->
+                                AsyncImage(
+                                    model = p.model,
+                                    contentDescription = "Foto do aparelho",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clickable { viewerIndex = page },
+                                )
+                            }
+                        }
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(64.dp)
+                                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))))
+                        )
+                        Text(
+                            "Toque para ampliar",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(14.dp),
+                        )
+                        if (photos.size > 1) {
+                            Row(
+                                Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                repeat(photos.size) { i ->
+                                    Box(
+                                        Modifier
+                                            .size(if (i == pager.currentPage) 8.dp else 6.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.White.copy(alpha = if (i == pager.currentPage) 1f else 0.5f))
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            item(key = "photoButtons") {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FilledTonalButton(onClick = picker.camera, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.PhotoCamera, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (photos.isEmpty()) "Tirar foto" else "Mais uma foto")
+                    }
+                    FilledTonalButton(onClick = picker.gallery, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.PhotoLibrary, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Galeria")
+                    }
+                }
+            }
+
+            // ---- Nome e resumo ----
+            item(key = "head") {
+                Column {
+                    Text(ex.name, style = MaterialTheme.typography.headlineMedium)
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (prescription != null) Tag(prescription, MaterialTheme.colorScheme.primary, Icons.Default.Repeat)
+                        Tag(ex.group, MaterialTheme.colorScheme.secondary, Icons.Default.Category)
+                    }
+                }
+            }
+
+            // ---- Vídeo de exemplo ----
+            item(key = "video") {
+                Button(
+                    onClick = { openVideo(context, ex.videoQuery) },
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.YouTube, contentColor = Color.White),
+                    shape = MaterialTheme.shapes.large,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                ) {
+                    Icon(Icons.Default.PlayCircle, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Ver vídeo de exemplo", style = MaterialTheme.typography.titleSmall)
+                }
+            }
+
+            // ---- Músculos ----
+            item(key = "muscles") {
+                InfoCard(Icons.Default.AccessibilityNew, "Músculos trabalhados") {
+                    Text(ex.muscles, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+
+            // ---- Como fazer ----
+            item(key = "steps") {
+                InfoCard(Icons.Default.FormatListNumbered, "Como fazer") {
+                    ex.steps.forEachIndexed { i, step ->
+                        Row(Modifier.padding(vertical = 6.dp)) {
+                            Box(
+                                Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(Brand.Gradient),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(step, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 3.dp))
+                        }
+                    }
+                }
+            }
+
+            // ---- Dicas ----
+            item(key = "tips") {
+                InfoCard(Icons.Default.Lightbulb, "Dicas e cuidados", accent = MaterialTheme.colorScheme.tertiary) {
+                    ex.tips.forEach { tip ->
+                        Row(Modifier.padding(vertical = 4.dp)) {
+                            Icon(
+                                Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .padding(top = 2.dp),
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(tip, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
+
+            item(key = "note") {
+                Text(
+                    "Orientação geral. Ajuste a carga e a execução com o seu professor ou personal.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+
+    viewerIndex?.let { idx ->
+        PhotoViewer(
+            photos = photos,
+            startIndex = idx,
+            onDelete = { p -> onDeletePhoto(ex.id, p) },
+            onDismiss = { viewerIndex = null },
+        )
+    }
+}
+
+@Composable
+private fun InfoCard(
+    icon: ImageVector,
+    title: String,
+    accent: Color = MaterialTheme.colorScheme.primary,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(accent.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp)) }
+                Spacer(Modifier.width(10.dp))
+                Text(title, style = MaterialTheme.typography.titleMedium)
+            }
+            Spacer(Modifier.height(10.dp))
+            content()
+        }
+    }
+}
+
+/** Abre vídeos de exemplo no YouTube (app ou navegador). */
+private fun openVideo(context: android.content.Context, query: String) {
+    val url = "https://www.youtube.com/results?search_query=" + Uri.encode(query)
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, "Não encontrei um app para abrir o vídeo", Toast.LENGTH_SHORT).show()
+    }
+}

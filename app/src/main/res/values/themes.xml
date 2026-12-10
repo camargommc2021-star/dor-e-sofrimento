@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.MeuTreino" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/splash_background</item>
+    <style name="Theme.GuiaTreino" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
     </style>
+    <color name="bg">#0B0B12</color>
 </resources>

@@ -29,15 +29,15 @@ jobs:
       - name: Guardar o APK
         uses: actions/upload-artifact@v4
         with:
-          name: DorESofrimento-apk
+          name: GuiaDoTreino-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publicar em Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk DorESofrimento.apk
+          cp app/build/outputs/apk/debug/app-debug.apk GuiaDoTreino.apk
           gh release delete apk --yes --cleanup-tag || true
-          gh release create apk DorESofrimento.apk \
-            --title "Dor e Sofrimento – versão ${{ github.run_number }}" \
-            --notes "APK gerado automaticamente. Baixe DorESofrimento.apk no celular e instale."
+          gh release create apk GuiaDoTreino.apk \
+            --title "Guia do Treino – versão ${{ github.run_number }}" \
+            --notes "APK gerado automaticamente. Baixe GuiaDoTreino.apk no celular e instale."

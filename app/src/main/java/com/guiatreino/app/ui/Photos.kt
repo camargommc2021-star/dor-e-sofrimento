@@ -194,7 +194,7 @@ fun PhotoViewer(
                 }
             }
             Text(
-                if (photos.size > 1) "${pager.currentPage + 1} / ${photos.size} · toque duplo para zoom" else "Toque duplo ou pinça para zoom",
+                if (photos.size > 1) "${pager.currentPage + 1} de ${photos.size}. Toque duplo para zoom" else "Toque duplo ou pinça para zoom",
                 color = Color.White.copy(alpha = 0.7f),
                 style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier

@@ -3,5 +3,5 @@
     <style name="Theme.GuiaTreino" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
     </style>
-    <color name="bg">#0B0B12</color>
+    <color name="bg">#16181B</color>
 </resources>

@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Halter simples, centralizado na área segura do ícone adaptativo -->
+<!-- Anilha amarela com furo central -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,51h40v6h-40z M29,40h6v28h-6z M24,45h5v18h-5z M73,40h6v28h-6z M79,45h5v18h-5z" />
+        android:fillColor="#F5C518"
+        android:fillType="evenOdd"
+        android:pathData="M54,24a30,30 0,1 1,0 60a30,30 0,1 1,0 -60z M54,47a7,7 0,1 0,0 14a7,7 0,1 0,0 -14z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#16181B"
+        android:strokeWidth="2.5"
+        android:pathData="M54,31a23,23 0,1 1,0 46a23,23 0,1 1,0 -46z" />
 </vector>

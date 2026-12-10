@@ -1,6 +1,8 @@
 package com.guiatreino.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -20,57 +22,136 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.guiatreino.app.data.Series
 
-/** Mostra as séries do exercício na ficha (Série 1: 15, Série 2: 12…) com botão de editar. */
+/** Cor do número sobre a anilha (escuro nas anilhas claras). */
+private fun onPlate(c: Color): Color = if (c == Plate.Yellow || c == Plate.White) Color(0xFF14130F) else Color.White
+
+/** Uma anilha com o número de reps no centro. */
+@Composable
+private fun PlateDisc(reps: String, color: Color, size: Dp) {
+    Box(
+        Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(color)
+            .border(width = size * 0.07f, color = Color.Black.copy(alpha = 0.18f), shape = CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        // Furo central da anilha, atrás do número
+        Box(
+            Modifier
+                .size(size * 0.22f)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.16f))
+        )
+        Text(
+            reps,
+            style = MaterialTheme.typography.displaySmall.copy(fontSize = (size.value * 0.36f).sp, lineHeight = (size.value * 0.36f).sp),
+            color = onPlate(color),
+            maxLines = 1,
+        )
+    }
+}
+
+/**
+ * As séries como anilhas numa barra: a 1ª é a maior, como a pirâmide de carga
+ * (15 / 12 / 10 = vermelha, azul, amarela). Toque para editar.
+ */
 @Composable
 fun SeriesCard(prescription: String, onEdit: () -> Unit) {
     val series = Series.parse(prescription)
-    Card(
-        onClick = onEdit,
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
-        modifier = Modifier.fillMaxWidth(),
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClick = onEdit)
+            .padding(16.dp),
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (series == null) "Por tempo" else "${series.count} séries",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f),
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    if (series == null) Icons.Default.Timer else Icons.Default.Repeat,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    if (series == null) "Tempo" else "${series.count} séries",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                Icon(Icons.Default.Edit, contentDescription = "Editar séries", tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Editar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             }
-            Spacer(Modifier.height(10.dp))
-            if (series == null) {
-                Text(prescription.ifBlank { "—" }, style = MaterialTheme.typography.headlineSmall)
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        }
+        Spacer(Modifier.height(14.dp))
+        if (series == null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Timer, contentDescription = null, tint = Plate.Violet, modifier = Modifier.size(32.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(prescription.ifBlank { "—" }, style = MaterialTheme.typography.displayMedium)
+            }
+        } else {
+            val n = series.count
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                // A barra que atravessa as anilhas
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF8C939C), Color(0xFF4B5058), Color(0xFF8C939C))))
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     series.reps.forEachIndexed { i, r ->
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(MaterialTheme.colorScheme.surfaceContainer)
-                                .padding(vertical = 10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text("${i + 1}ª", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(r, style = MaterialTheme.typography.titleLarge)
-                            Text("reps", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                        val base = if (n <= 3) 96f else if (n <= 4) 76f else 60f
+                        val size = (base - i * (base * 0.1f)).coerceAtLeast(40f).dp
+                        PlateDisc(r, Plate.seriesOrder[i % Plate.seriesOrder.size], size)
                     }
                 }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                series.reps.forEachIndexed { i, _ ->
+                    Text("${i + 1}ª série", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+/** Versão pequena para as listas: anilhas mini com as reps. */
+@Composable
+fun MiniPlates(prescription: String) {
+    val series = Series.parse(prescription)
+    if (series == null) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Timer, contentDescription = null, tint = Plate.Violet, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(prescription, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        series.reps.forEachIndexed { i, r ->
+            val c = Plate.seriesOrder[i % Plate.seriesOrder.size]
+            Box(
+                Modifier
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .background(c),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(r, style = MaterialTheme.typography.labelMedium.copy(fontFamily = BarlowCondensed, fontWeight = FontWeight.Bold), color = onPlate(c), maxLines = 1)
             }
         }
     }
@@ -155,9 +236,9 @@ fun SeriesEditorDialog(
                                 Modifier
                                     .size(30.dp)
                                     .clip(CircleShape)
-                                    .background(Brand.Gradient),
+                                    .background(Plate.seriesOrder[i % Plate.seriesOrder.size]),
                                 contentAlignment = Alignment.Center,
-                            ) { Text("${i + 1}", color = Color.White, style = MaterialTheme.typography.labelLarge) }
+                            ) { Text("${i + 1}", color = onPlate(Plate.seriesOrder[i % Plate.seriesOrder.size]), style = MaterialTheme.typography.labelLarge) }
                             Spacer(Modifier.width(10.dp))
                             Text("Série ${i + 1}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                             OutlinedTextField(

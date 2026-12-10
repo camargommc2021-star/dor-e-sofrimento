@@ -114,10 +114,7 @@ fun ImportScreen(
         ) {
             item(key = "header") {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text("TRAGA SUAS FICHAS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                        Text("Importar", style = MaterialTheme.typography.headlineLarge)
-                    }
+                    Text("Importar", style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
                     if (stage !is ImportStage.Idle) {
                         TextButton(onClick = { controller.reset() }) { Text("Recomeçar") }
                     }
@@ -159,10 +156,9 @@ fun ImportScreen(
 
                     item(key = "backupTitle") {
                         Text(
-                            "BACKUP PARA TROCAR DE CELULAR",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(top = 16.dp, start = 4.dp),
+                            "Backup para trocar de celular",
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.padding(top = 20.dp, start = 2.dp),
                         )
                     }
                     item(key = "backup") {
@@ -386,7 +382,7 @@ private fun DraftRoutineCard(
                                     } else {
                                         Icon(Icons.Default.AddCircleOutline, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(14.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Novo exercício · toque para ligar", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                                        Text("Exercício novo. Toque para ligar", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
                                     }
                                 }
                             }

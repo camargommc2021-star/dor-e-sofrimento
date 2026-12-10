@@ -32,3 +32,5 @@ Kotlin + Jetpack Compose (Material 3), Android 8.0+, sem internet (só o botão 
 Ilustrações dos exercícios: [Everkinetic](https://github.com/everkinetic/data) (everkinetic.com, de Greg Priday),
 licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). As imagens em `app/src/main/assets/exemplos/`
 foram convertidas para tons de cinza e reduzidas e continuam sob a mesma licença.
+
+Fontes: Barlow e Barlow Condensed (Jeremy Tribby), licença SIL Open Font License 1.1 — `app/src/main/assets/licencas/barlow-OFL.txt`.

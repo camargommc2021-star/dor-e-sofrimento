@@ -39,6 +39,9 @@ sealed interface ImportStage {
     data class Failed(val message: String) : ImportStage
 }
 
+/** Reps padrão quando a ficha não informa. */
+const val DEFAULT_REPS = "15/12/10"
+
 /** Guarda o estado da importação (fica vivo ao trocar de aba). */
 class ImportController(
     private val context: Context,
@@ -118,7 +121,7 @@ class ImportController(
                         reps = when {
                             repsIsTime -> e.reps.orEmpty()
                             timed -> "$minutes min"
-                            else -> e.reps ?: "10"
+                            else -> e.reps ?: DEFAULT_REPS
                         },
                         include = true,
                         matchId = match(e.name),

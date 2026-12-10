@@ -22,6 +22,20 @@ class Library(context: Context, private val base: Guide) {
     private var customs: List<CustomExercise> = readCustoms()
     private var fichas: List<Ficha> = readFichas() ?: base.fichas
 
+    init {
+        // Padrão novo: 3 × 15 vira 3 × 15/12/10 (uma vez só, sem mexer no cardio)
+        val prefs = context.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("padrao_15_12_10", false)) {
+            if (fichasFile.exists()) {
+                fichas = fichas.map { f ->
+                    f.copy(items = f.items.map { if (it.prescription == "3 × 15") it.copy(prescription = "3 × 15/12/10") else it })
+                }
+                fichasFile.writeText(fichasToJson(fichas).toString())
+            }
+            prefs.edit().putBoolean("padrao_15_12_10", true).apply()
+        }
+    }
+
     private val _guide = MutableStateFlow(build())
     val guide: StateFlow<Guide> = _guide.asStateFlow()
 

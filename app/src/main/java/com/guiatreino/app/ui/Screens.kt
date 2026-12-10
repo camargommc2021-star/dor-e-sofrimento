@@ -88,13 +88,17 @@ fun HomeScreen(
         ) {
             item(key = "header") {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
-                    Column(Modifier.weight(1f)) {
+                    Text(
+                        if (tab == 0) "Exercícios" else "Minhas fichas",
+                        style = MaterialTheme.typography.displaySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (tab == 0) {
                         Text(
-                            if (tab == 0) "${guide.exercises.size} EXERCÍCIOS" else "SEU TREINO NA ACADEMIA",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary,
+                            "${guide.exercises.size}",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(if (tab == 0) "Exercícios" else "Minhas fichas", style = MaterialTheme.typography.headlineLarge)
                     }
                     IconButton(onClick = { showCredits = true }) {
                         Icon(Icons.Default.Info, contentDescription = "Sobre e créditos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -133,6 +137,14 @@ fun HomeScreen(
                                 selected = group == g,
                                 onClick = { group = if (group == g) null else g },
                                 label = { Text(g) },
+                                leadingIcon = {
+                                    Box(
+                                        Modifier
+                                            .size(10.dp)
+                                            .clip(CircleShape)
+                                            .background(groupColor(g))
+                                    )
+                                },
                             )
                         }
                     }
@@ -148,9 +160,16 @@ fun HomeScreen(
                 }
                 byGroup.forEach { (g, list) ->
                     item(key = "g_$g") {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp, start = 4.dp)) {
-                            Text(g.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-                            Text("${list.size}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 14.dp, start = 2.dp)) {
+                            Box(
+                                Modifier
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(groupColor(g))
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(g, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                            Text("${list.size}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     items(list, key = { "e_${it.id}" }) { ex ->
@@ -192,21 +211,21 @@ fun HomeScreen(
                                 Modifier
                                     .widthIn(min = 92.dp, max = 160.dp)
                                     .clip(MaterialTheme.shapes.large)
-                                    .background(if (isSel) Brand.Gradient else Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.surfaceContainer)))
+                                    .background(if (isSel) Plate.Yellow else MaterialTheme.colorScheme.surfaceContainer)
                                     .clickable { onSelect(i) }
                                     .padding(14.dp),
                             ) {
                                 Text(
                                     short,
                                     style = if (short.length <= 3) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleMedium,
-                                    color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     f.focus.ifBlank { "${f.items.size} exercícios" },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = if (isSel) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = if (isSel) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -217,12 +236,12 @@ fun HomeScreen(
                 item(key = "title") {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp, start = 4.dp)) {
                         Column(Modifier.weight(1f)) {
+                            Text(ficha.name, style = MaterialTheme.typography.headlineMedium)
+                            if (ficha.focus.isNotBlank()) {
+                                Text(ficha.focus, style = MaterialTheme.typography.titleMedium)
+                            }
                             Text(
-                                listOf(ficha.name, ficha.focus).filter { it.isNotBlank() }.joinToString(" · "),
-                                style = MaterialTheme.typography.titleLarge,
-                            )
-                            Text(
-                                "${ficha.items.size} exercícios · toque para ver e editar as séries",
+                                "${ficha.items.size} exercícios. Toque num deles para ver e editar as séries.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -321,37 +340,48 @@ fun HomeScreen(
 private fun ExerciseRow(number: Int?, exercise: GuideExercise, prescription: String?, photo: Photo?, onClick: () -> Unit) {
     val thumb = photo ?: exercise.exampleModels.lastOrNull()?.let { Photo(it, null) }
     val isDrawing = photo == null && thumb != null
-    Card(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box {
-                Thumb(thumb, 76.dp, drawing = isDrawing)
-                if (number != null) Box(
-                    Modifier
-                        .padding(4.dp)
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.6f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("$number", style = MaterialTheme.typography.labelMedium, color = Color.White)
-                }
+    val color = groupColor(exercise.group)
+    Column {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .clickable(onClick = onClick)
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (number != null) {
+                // A ordem na ficha é uma sequência de verdade
+                Text(
+                    "$number",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.width(30.dp),
+                )
+                Spacer(Modifier.width(6.dp))
             }
-            Spacer(Modifier.width(14.dp))
+            Box(
+                Modifier
+                    .width(4.dp)
+                    .height(64.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(color)
+            )
+            Spacer(Modifier.width(10.dp))
+            Thumb(thumb, 64.dp, drawing = isDrawing)
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(exercise.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (prescription != null) Tag(prescription, MaterialTheme.colorScheme.primary)
-                    Tag(exercise.group, MaterialTheme.colorScheme.secondary)
+                if (prescription != null) {
+                    MiniPlates(prescription)
+                } else {
+                    Text(exercise.group, style = MaterialTheme.typography.labelMedium, color = color)
                 }
             }
-            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = if (number != null) 50.dp else 14.dp))
     }
 }
 
@@ -359,9 +389,9 @@ private fun ExerciseRow(number: Int?, exercise: GuideExercise, prescription: Str
 private fun Tag(text: String, color: Color, icon: ImageVector? = null) {
     Row(
         Modifier
-            .clip(CircleShape)
+            .clip(MaterialTheme.shapes.small)
             .background(color.copy(alpha = 0.15f))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -482,7 +512,7 @@ fun ExerciseScreen(
                         Text(ex.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (ficha != null && pos >= 0) {
                             Text(
-                                "${ficha.name} · ${pos + 1} de ${ficha.items.size}",
+                                "${ficha.name}, ${pos + 1} de ${ficha.items.size}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -525,6 +555,25 @@ fun ExerciseScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            // ---- Nome do exercício e grupo ----
+            item(key = "head") {
+                Column(Modifier.padding(top = 4.dp)) {
+                    Text(ex.name, style = MaterialTheme.typography.displaySmall)
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier
+                                .width(22.dp)
+                                .height(5.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(groupColor(ex.group))
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(ex.group, style = MaterialTheme.typography.titleSmall, color = groupColor(ex.group))
+                    }
+                }
+            }
+
             // ---- Foto do aparelho ----
             item(key = "photo") {
                 Box(
@@ -546,9 +595,9 @@ fun ExerciseScreen(
                                 Modifier
                                     .size(64.dp)
                                     .clip(CircleShape)
-                                    .background(Brand.Gradient),
+                                    .background(Plate.Yellow),
                                 contentAlignment = Alignment.Center,
-                            ) { Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = Color.White) }
+                            ) { Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary) }
                             Spacer(Modifier.height(10.dp))
                             Text("Fotografe este aparelho", style = MaterialTheme.typography.titleMedium)
                             Text(
@@ -578,10 +627,10 @@ fun ExerciseScreen(
                                 .height(64.dp)
                                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))))
                         )
-                        Text(
-                            "Toque para ampliar",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White,
+                        Icon(
+                            Icons.Default.ZoomIn,
+                            contentDescription = "Toque para ampliar",
+                            tint = Color.White,
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
                                 .padding(14.dp),
@@ -614,18 +663,6 @@ fun ExerciseScreen(
                 }
             }
 
-            // ---- Nome e resumo ----
-            item(key = "head") {
-                Column {
-                    Text(ex.name, style = MaterialTheme.typography.headlineMedium)
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (prescription != null) Tag(prescription, MaterialTheme.colorScheme.primary, Icons.Default.Repeat)
-                        Tag(ex.group, MaterialTheme.colorScheme.secondary, Icons.Default.Category)
-                    }
-                }
-            }
-
             // ---- Séries desta ficha (editável) ----
             if (ficha != null && pos >= 0 && prescription != null) {
                 item(key = "series") {
@@ -638,7 +675,7 @@ fun ExerciseScreen(
                 Button(
                     onClick = { openVideo(context, ex.videoQuery) },
                     colors = ButtonDefaults.buttonColors(containerColor = Brand.YouTube, contentColor = Color.White),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
@@ -670,10 +707,10 @@ fun ExerciseScreen(
                                 Modifier
                                     .size(28.dp)
                                     .clip(CircleShape)
-                                    .background(Brand.Gradient),
+                                    .background(Plate.Yellow),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                                Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
                             }
                             Spacer(Modifier.width(12.dp))
                             Text(step, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 3.dp))
@@ -716,7 +753,7 @@ fun ExerciseScreen(
 
     if (editingSeries && ficha != null && fichaIndex != null && pos >= 0) {
         SeriesEditorDialog(
-            title = "Séries · ${ex.name}",
+            title = "Séries de ${ex.name}",
             subtitle = ficha.name,
             initial = prescription ?: "3 × 15",
             onSave = {
@@ -846,13 +883,13 @@ private fun ExampleCard(frames: List<String>) {
                             playing = false
                             frame = i
                         },
-                        label = { Text(if (i == 0) "1 · Início" else "2 · Fim") },
+                        label = { Text(if (i == 0) "Início" else "Fim") },
                     )
                 }
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Ilustração: Everkinetic · CC BY-SA 4.0",
+                "Ilustração: Everkinetic, CC BY-SA 4.0",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -4,6 +4,7 @@ App Android simples para consultar o treino na academia: você escolhe a ficha, 
 
 ## O que tem
 
+- **Biblioteca com 91 exercícios** de academia, por grupo muscular, com busca
 - **Fichas A, B, C e D** (costas e bíceps, peito e tríceps, ombros e lombar, pernas), com séries × repetições
 - **Foto do aparelho**: algumas já vêm no app; as outras você tira com a câmera ou escolhe da galeria (zoom por pinça ou toque duplo)
 - **Como fazer**: passo a passo, músculos trabalhados e dicas/erros comuns de cada exercício

@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
                 val photoMap by store.photos.collectAsStateWithLifecycle()
                 val photosOf = { ex: com.guiatreino.app.data.GuideExercise -> store.photosFor(ex, photoMap) }
                 var selected by remember { mutableIntStateOf(settings.selectedFicha.coerceIn(0, guide.fichas.lastIndex)) }
+                var tab by remember { mutableIntStateOf(settings.selectedTab.coerceIn(0, 1)) }
 
                 NavHost(
                     navController = nav,
@@ -59,13 +60,17 @@ class MainActivity : ComponentActivity() {
                         HomeScreen(
                             guide = guide,
                             photosOf = photosOf,
+                            tab = tab,
+                            onTab = {
+                                tab = it
+                                settings.selectedTab = it
+                            },
                             selected = selected,
                             onSelect = {
                                 selected = it
                                 settings.selectedFicha = it
                             },
                             onOpen = { id, ficha -> nav.navigate("exercise/$id?ficha=$ficha") },
-                            onSearch = { nav.navigate("search") },
                         )
                     }
                     composable("search") {

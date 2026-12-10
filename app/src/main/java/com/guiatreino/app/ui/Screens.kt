@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,18 +40,33 @@ import com.guiatreino.app.data.Guide
 import com.guiatreino.app.data.GuideExercise
 import com.guiatreino.app.data.Photo
 
-// ===================== Início: fichas =====================
+// ===================== Início: biblioteca e fichas =====================
 
 @Composable
 fun HomeScreen(
     guide: Guide,
     photosOf: (GuideExercise) -> List<Photo>,
+    tab: Int,
+    onTab: (Int) -> Unit,
     selected: Int,
     onSelect: (Int) -> Unit,
     onOpen: (exerciseId: String, fichaIndex: Int) -> Unit,
-    onSearch: () -> Unit,
 ) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var group by rememberSaveable { mutableStateOf<String?>(null) }
+    val q = query.trim()
+    val filtered = remember(q, group) {
+        guide.sortedExercises.filter { e ->
+            (group == null || e.group == group) &&
+                (q.isEmpty() || e.name.contains(q, ignoreCase = true) || e.group.contains(q, ignoreCase = true) ||
+                    e.muscles.contains(q, ignoreCase = true))
+        }
+    }
+    val byGroup = remember(filtered) {
+        filtered.groupBy { it.group }.toSortedMap(compareBy { g -> guide.groups.indexOf(g).let { if (it < 0) 999 else it } })
+    }
     val ficha = guide.fichas.getOrNull(selected) ?: guide.fichas.first()
+
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -60,73 +76,140 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "header") {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text("SEU TREINO NA ACADEMIA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                        Text("Guia do Treino", style = MaterialTheme.typography.headlineLarge)
-                    }
-                    FilledTonalIconButton(onClick = onSearch) {
-                        Icon(Icons.Default.Search, contentDescription = "Buscar exercício")
-                    }
+                Column(Modifier.padding(top = 8.dp, start = 4.dp)) {
+                    Text("SEU TREINO NA ACADEMIA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                    Text("Guia do Treino", style = MaterialTheme.typography.headlineLarge)
+                }
+            }
+            item(key = "tabs") {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    SegmentedButton(
+                        selected = tab == 0,
+                        onClick = { onTab(0) },
+                        shape = SegmentedButtonDefaults.itemShape(0, 2),
+                    ) { Text("Exercícios (${guide.exercises.size})") }
+                    SegmentedButton(
+                        selected = tab == 1,
+                        onClick = { onTab(1) },
+                        shape = SegmentedButtonDefaults.itemShape(1, 2),
+                    ) { Text("Minhas fichas") }
                 }
             }
 
-            item(key = "fichas") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    itemsIndexed(guide.fichas) { i, f ->
-                        val isSel = i == selected
-                        Column(
-                            Modifier
-                                .width(132.dp)
-                                .clip(MaterialTheme.shapes.large)
-                                .background(if (isSel) Brand.Gradient else Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.surfaceContainer)))
-                                .clickable { onSelect(i) }
-                                .padding(14.dp),
-                        ) {
-                            Text(
-                                f.name.substringAfterLast(' '),
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                f.focus,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (isSel) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+            if (tab == 0) {
+                // ---------- Biblioteca ----------
+                item(key = "search") {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it.take(40) },
+                        placeholder = { Text("Buscar exercício, aparelho ou músculo") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        trailingIcon = if (query.isNotEmpty()) {
+                            { IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, contentDescription = "Limpar") } }
+                        } else null,
+                        singleLine = true,
+                        shape = CircleShape,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            unfocusedBorderColor = Color.Transparent,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                item(key = "groups") {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            FilterChip(selected = group == null, onClick = { group = null }, label = { Text("Todos") })
+                        }
+                        items(guide.groups) { g ->
+                            FilterChip(
+                                selected = group == g,
+                                onClick = { group = if (group == g) null else g },
+                                label = { Text(g) },
                             )
                         }
                     }
                 }
-            }
-
-            item(key = "title") {
-                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
-                    Text("${ficha.name} · ${ficha.focus}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    Text(
-                        "${ficha.items.size} exercícios",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                if (filtered.isEmpty()) {
+                    item(key = "empty") {
+                        Text(
+                            "Nada encontrado. Tente outro nome.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
+                }
+                byGroup.forEach { (g, list) ->
+                    item(key = "g_$g") {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp, start = 4.dp)) {
+                            Text(g.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                            Text("${list.size}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    items(list, key = { "e_${it.id}" }) { ex ->
+                        ExerciseRow(number = null, exercise = ex, prescription = null, photo = photosOf(ex).firstOrNull()) {
+                            onOpen(ex.id, -1)
+                        }
+                    }
+                }
+            } else {
+                // ---------- Minhas fichas ----------
+                item(key = "fichas") {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        itemsIndexed(guide.fichas) { i, f ->
+                            val isSel = i == selected
+                            Column(
+                                Modifier
+                                    .width(132.dp)
+                                    .clip(MaterialTheme.shapes.large)
+                                    .background(if (isSel) Brand.Gradient else Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.surfaceContainer)))
+                                    .clickable { onSelect(i) }
+                                    .padding(14.dp),
+                            ) {
+                                Text(
+                                    f.name.substringAfterLast(' '),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    f.focus,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isSel) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+                item(key = "title") {
+                    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
+                        Text("${ficha.name} · ${ficha.focus}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        Text(
+                            "${ficha.items.size} exercícios",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                itemsIndexed(ficha.items, key = { i, it -> "f${selected}_${i}_${it.exerciseId}" }) { i, item ->
+                    val ex = guide.exercises[item.exerciseId] ?: return@itemsIndexed
+                    ExerciseRow(
+                        number = i + 1,
+                        exercise = ex,
+                        prescription = item.prescription,
+                        photo = photosOf(ex).firstOrNull(),
+                        onClick = { onOpen(ex.id, selected) },
                     )
                 }
-            }
-
-            itemsIndexed(ficha.items, key = { i, it -> "${selected}_${i}_${it.exerciseId}" }) { i, item ->
-                val ex = guide.exercises[item.exerciseId] ?: return@itemsIndexed
-                ExerciseRow(
-                    number = i + 1,
-                    exercise = ex,
-                    prescription = item.prescription,
-                    photo = photosOf(ex).firstOrNull(),
-                    onClick = { onOpen(ex.id, selected) },
-                )
             }
         }
     }
 }
 
 @Composable
-private fun ExerciseRow(number: Int, exercise: GuideExercise, prescription: String?, photo: Photo?, onClick: () -> Unit) {
+private fun ExerciseRow(number: Int?, exercise: GuideExercise, prescription: String?, photo: Photo?, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
@@ -136,7 +219,7 @@ private fun ExerciseRow(number: Int, exercise: GuideExercise, prescription: Stri
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box {
                 Thumb(photo, 76.dp)
-                Box(
+                if (number != null) Box(
                     Modifier
                         .padding(4.dp)
                         .size(22.dp)

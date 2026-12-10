@@ -25,7 +25,7 @@ data class FichaItem(val exerciseId: String, val prescription: String)
 
 data class Ficha(val name: String, val focus: String, val items: List<FichaItem>)
 
-data class Guide(val exercises: Map<String, GuideExercise>, val fichas: List<Ficha>) {
+data class Guide(val exercises: Map<String, GuideExercise>, val fichas: List<Ficha>, val groups: List<String>) {
     val sortedExercises: List<GuideExercise> by lazy { exercises.values.sortedBy { it.name.lowercase() } }
 }
 
@@ -52,7 +52,9 @@ object GuideLoader {
                 items = f.getJSONArray("itens").objects().map { FichaItem(it.getString("exercicio"), it.getString("prescricao")) },
             )
         }
-        return Guide(exercises, fichas)
+        val groups = root.optJSONArray("grupos")?.strings()
+            ?: exercises.values.map { it.group }.distinct()
+        return Guide(exercises, fichas, groups)
     }
 
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
@@ -102,6 +104,10 @@ class PhotoStore(private val context: Context) {
 /** Preferências simples (ficha escolhida). */
 class Settings(context: Context) {
     private val sp = context.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
+    var selectedTab: Int
+        get() = sp.getInt("aba", 0)
+        set(value) = sp.edit().putInt("aba", value).apply()
+
     var selectedFicha: Int
         get() = sp.getInt("ficha", 0)
         set(value) = sp.edit().putInt("ficha", value).apply()

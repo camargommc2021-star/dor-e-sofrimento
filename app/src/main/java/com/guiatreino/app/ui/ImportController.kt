@@ -109,12 +109,17 @@ class ImportController(
                 include = true,
                 exercises = r.exercises.map { e ->
                     val minutes = Regex("""(\d+)\s*min""", RegexOption.IGNORE_CASE).find(e.name)?.groupValues?.get(1)
-                    val timed = e.sets == null && e.reps == null && minutes != null
+                    val repsIsTime = e.reps?.let { Regex("(?i)\\d+\\s*(min|seg|s)\\b").containsMatchIn(it) } == true
+                    val timed = repsIsTime || (e.sets == null && e.reps == null && minutes != null)
                     DraftExercise(
                         key = nextKey++,
                         name = e.name,
                         sets = if (timed) "" else (e.sets ?: 3).toString(),
-                        reps = if (timed) "$minutes min" else (e.reps ?: "10"),
+                        reps = when {
+                            repsIsTime -> e.reps.orEmpty()
+                            timed -> "$minutes min"
+                            else -> e.reps ?: "10"
+                        },
                         include = true,
                         matchId = match(e.name),
                     )

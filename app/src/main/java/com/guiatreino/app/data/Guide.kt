@@ -95,6 +95,15 @@ class PhotoStore(private val context: Context) {
         return true
     }
 
+    /** Troca uma foto pela versão recortada, mantendo a posição. */
+    suspend fun replace(exerciseId: String, oldPath: String, uri: Uri): Boolean {
+        val path = PhotoStorage.importPhoto(context, uri) ?: return false
+        val list = _photos.value[exerciseId].orEmpty()
+        save(exerciseId, list.map { if (it == oldPath) path else it }.let { if (oldPath in list) it else it + path })
+        PhotoStorage.deleteFile(oldPath)
+        return true
+    }
+
     fun delete(exerciseId: String, path: String) {
         save(exerciseId, _photos.value[exerciseId].orEmpty() - path)
         PhotoStorage.deleteFile(path)

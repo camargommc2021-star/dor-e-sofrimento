@@ -13,8 +13,8 @@ android {
         applicationId = "com.guiatreino.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     // Chave fixa: cada APK novo instala por cima do anterior sem apagar as fotos
@@ -64,4 +64,7 @@ dependencies {
 
     // Fotos
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // Recorte de fotos (livre, proporções e girar)
+    implementation("com.vanniktech:android-image-cropper:4.6.0")
 }

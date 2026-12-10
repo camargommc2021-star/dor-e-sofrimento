@@ -28,6 +28,7 @@ import com.guiatreino.app.ui.ExerciseScreen
 import com.guiatreino.app.ui.GuiaTheme
 import com.guiatreino.app.ui.HomeScreen
 import com.guiatreino.app.ui.SearchScreen
+import com.guiatreino.app.ui.WebSearchScreen
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -81,6 +82,25 @@ class MainActivity : ComponentActivity() {
                             onBack = { nav.popBackStack() },
                         )
                     }
+                    composable("web/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                        val id = entry.arguments?.getString("id").orEmpty()
+                        val ex = guide.exercises[id]
+                        WebSearchScreen(
+                            query = "${ex?.name ?: id} aparelho academia",
+                            onImage = { uri ->
+                                scope.launch {
+                                    val ok = store.add(id, uri)
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        if (ok) "Imagem salva ✓" else "Não foi possível salvar a imagem",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                                nav.popBackStack()
+                            },
+                            onBack = { nav.popBackStack() },
+                        )
+                    }
                     composable(
                         "exercise/{id}?ficha={ficha}",
                         arguments = listOf(
@@ -109,6 +129,17 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             onDeletePhoto = { exId, photo -> photo.path?.let { store.delete(exId, it) } },
+                            onReplacePhoto = { exId, oldPath, uri ->
+                                scope.launch {
+                                    val ok = store.replace(exId, oldPath, uri)
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        if (ok) "Foto recortada ✓" else "Não foi possível salvar",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            },
+                            onSearchWeb = { exId -> nav.navigate("web/$exId") },
                             // Anterior/próximo troca a tela sem empilhar
                             onOpen = { next ->
                                 nav.navigate("exercise/$next?ficha=${ficha ?: -1}") {

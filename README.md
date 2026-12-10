@@ -9,6 +9,7 @@ App Android simples para consultar o treino na academia: você escolhe a ficha, 
 - **Foto do aparelho**: algumas já vêm no app; as outras você tira com a câmera ou escolhe da galeria (zoom por pinça ou toque duplo)
 - **Exemplo do movimento**: ilustração animada (início e fim) de 67 exercícios
 - **Como fazer**: passo a passo, músculos trabalhados e dicas/erros comuns de cada exercício
+- **Buscar imagem na internet** dentro do app e **recortar** qualquer foto (livre, girar)
 - **Ver vídeo de exemplo**: abre vídeos do exercício no YouTube
 - **Anterior / Próximo** para seguir a ficha na ordem, e **busca** por exercício, grupo ou músculo
 

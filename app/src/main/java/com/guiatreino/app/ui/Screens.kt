@@ -338,6 +338,8 @@ fun ExerciseScreen(
     photosOf: (GuideExercise) -> List<Photo>,
     onAddPhoto: (String, Uri) -> Unit,
     onDeletePhoto: (String, Photo) -> Unit,
+    onReplacePhoto: (String, String, Uri) -> Unit,
+    onSearchWeb: (String) -> Unit,
     onOpen: (String) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -349,6 +351,12 @@ fun ExerciseScreen(
     val photos = photosOf(ex)
     val picker = rememberPhotoPicker { uri -> onAddPhoto(ex.id, uri) }
     var viewerIndex by remember { mutableStateOf<Int?>(null) }
+    // Recortar de novo uma foto já salva
+    var recropping by remember { mutableStateOf<String?>(null) }
+    val recrop = rememberCropper { uri ->
+        recropping?.let { old -> onReplacePhoto(ex.id, old, uri) }
+        recropping = null
+    }
 
     // Posição na ficha (para "anterior / próximo")
     val ficha = fichaIndex?.let { guide.fichas.getOrNull(it) }
@@ -490,17 +498,10 @@ fun ExerciseScreen(
                 }
             }
             item(key = "photoButtons") {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    FilledTonalButton(onClick = picker.camera, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.PhotoCamera, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text(if (photos.isEmpty()) "Tirar foto" else "Mais uma foto")
-                    }
-                    FilledTonalButton(onClick = picker.gallery, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.PhotoLibrary, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Galeria")
-                    }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PhotoSourceButton(Icons.Default.PhotoCamera, "Câmera", Modifier.weight(1f), picker.camera)
+                    PhotoSourceButton(Icons.Default.PhotoLibrary, "Galeria", Modifier.weight(1f), picker.gallery)
+                    PhotoSourceButton(Icons.Default.TravelExplore, "Internet", Modifier.weight(1f)) { onSearchWeb(ex.id) }
                 }
             }
 
@@ -602,6 +603,14 @@ fun ExerciseScreen(
             photos = photos,
             startIndex = idx,
             onDelete = { p -> onDeletePhoto(ex.id, p) },
+            onRecrop = { p ->
+                val path = p.path
+                if (path != null) {
+                    viewerIndex = null
+                    recropping = path
+                    recrop(Uri.fromFile(java.io.File(path)))
+                }
+            },
             onDismiss = { viewerIndex = null },
         )
     }
@@ -740,4 +749,19 @@ fun CreditsDialog(onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Fechar") } },
     )
+}
+
+@Composable
+private fun PhotoSourceButton(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = modifier.height(64.dp),
+        shape = MaterialTheme.shapes.medium,
+        contentPadding = PaddingValues(4.dp),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = null)
+            Text(label, style = MaterialTheme.typography.labelMedium)
+        }
+    }
 }

@@ -78,13 +78,15 @@ fun rememberPhotoPicker(onPhoto: (Uri) -> Unit): PhotoPicker {
     val context = LocalContext.current
     val current by rememberUpdatedState(onPhoto)
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
+    // Toda foto passa pelo recorte antes de ser salva
+    val crop = rememberCropper { cropped -> current(cropped) }
     val cam = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val u = pending
         pending = null
-        if (ok && u != null) current(Uri.parse(u))
+        if (ok && u != null) crop(Uri.parse(u))
     }
     val gal = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) current(uri)
+        if (uri != null) crop(uri)
     }
     return remember(cam, gal) {
         PhotoPicker(
@@ -152,6 +154,7 @@ fun PhotoViewer(
     photos: List<Photo>,
     startIndex: Int,
     onDelete: (Photo) -> Unit,
+    onRecrop: (Photo) -> Unit,
     onDismiss: () -> Unit,
 ) {
     if (photos.isEmpty()) {
@@ -179,6 +182,9 @@ fun PhotoViewer(
             ) {
                 val current = photos.getOrNull(pager.currentPage)
                 if (current?.isUser == true) {
+                    FilledTonalIconButton(onClick = { onRecrop(current) }) {
+                        Icon(Icons.Default.Crop, contentDescription = "Recortar foto")
+                    }
                     FilledTonalIconButton(onClick = { confirm = current }) {
                         Icon(Icons.Default.Delete, contentDescription = "Apagar foto")
                     }

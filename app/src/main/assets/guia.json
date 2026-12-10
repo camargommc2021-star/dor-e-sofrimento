@@ -943,7 +943,10 @@
    ],
    "foto": null,
    "video": "remada unilateral serrote halter execução",
-   "exemplo": []
+   "exemplo": [
+    "remada_serrote_1.png",
+    "remada_serrote_2.png"
+   ]
   },
   {
    "id": "remada_maquina",
@@ -1075,7 +1078,10 @@
    ],
    "foto": null,
    "video": "Desenvolvimento halteres execução correta",
-   "exemplo": []
+   "exemplo": [
+    "desenvolvimento_halteres_1.png",
+    "desenvolvimento_halteres_2.png"
+   ]
   },
   {
    "id": "desenvolvimento_barra",
@@ -1810,7 +1816,10 @@
    ],
    "foto": null,
    "video": "abdominal na polia ajoelhado execução",
-   "exemplo": []
+   "exemplo": [
+    "abdominal_polia_1.png",
+    "abdominal_polia_2.png"
+   ]
   },
   {
    "id": "elevacao_pernas",

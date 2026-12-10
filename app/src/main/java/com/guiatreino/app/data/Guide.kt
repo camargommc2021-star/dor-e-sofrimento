@@ -126,6 +126,10 @@ class PhotoStore(private val context: Context) {
 /** Preferências simples (ficha escolhida). */
 class Settings(context: Context) {
     private val sp = context.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
+    var themeMode: Int
+        get() = sp.getInt("tema", 0)
+        set(value) = sp.edit().putInt("tema", value).apply()
+
     var selectedTab: Int
         get() = sp.getInt("aba", 0)
         set(value) = sp.edit().putInt("aba", value).apply()

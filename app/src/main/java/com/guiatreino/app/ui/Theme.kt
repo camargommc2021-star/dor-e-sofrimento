@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -78,7 +79,7 @@ val BarlowCondensed = FontFamily(
     Font(R.font.barlow_condensed_black, FontWeight.Black),
 )
 
-private val Colors = darkColorScheme(
+private val DarkColors = darkColorScheme(
     primary = Plate.Yellow,
     onPrimary = Color(0xFF14130F),
     primaryContainer = Color(0xFF3A3212),
@@ -95,12 +96,37 @@ private val Colors = darkColorScheme(
     onSurfaceVariant = Plate.Dust,
     surfaceContainerLowest = Color(0xFF111316),
     surfaceContainerLow = Color(0xFF1A1C20),
-    surfaceContainer = Plate.Steel,
-    surfaceContainerHigh = Plate.SteelHigh,
+    surfaceContainer = Color(0xFF1D2024),
+    surfaceContainerHigh = Color(0xFF24272C),
     surfaceContainerHighest = Color(0xFF353A41),
     outline = Color(0xFF4A5059),
-    outlineVariant = Color(0xFF30343A),
+    outlineVariant = Color(0xFF26292E),
     error = Plate.Red,
+)
+
+private val LightColors = lightColorScheme(
+    primary = Color(0xFF8A6A00),          // amarelo escurecido para ler bem no claro
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFE9A6),
+    onPrimaryContainer = Color(0xFF2B2100),
+    secondary = Color(0xFF2557C7),
+    onSecondary = Color.White,
+    tertiary = Color(0xFF1E8A4C),
+    onTertiary = Color.White,
+    background = Color(0xFFF7F8FA),
+    onBackground = Color(0xFF16181B),
+    surface = Color(0xFFF7F8FA),
+    onSurface = Color(0xFF16181B),
+    surfaceVariant = Color(0xFFE9ECF0),
+    onSurfaceVariant = Color(0xFF5E6670),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFF1F3F6),
+    surfaceContainer = Color(0xFFEDEFF2),
+    surfaceContainerHigh = Color(0xFFE6E9ED),
+    surfaceContainerHighest = Color(0xFFDDE1E6),
+    outline = Color(0xFFA3AAB3),
+    outlineVariant = Color(0xFFE1E4E8),
+    error = Color(0xFFC62828),
 )
 
 // Escala tipográfica: condensada e pesada para títulos e números (como placa/anilha),
@@ -108,12 +134,12 @@ private val Colors = darkColorScheme(
 private val AppTypography = Typography(
     displayLarge = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.Black, fontSize = 64.sp, lineHeight = 60.sp, letterSpacing = (-0.5).sp),
     displayMedium = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.Black, fontSize = 48.sp, lineHeight = 46.sp),
-    displaySmall = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.ExtraBold, fontSize = 38.sp, lineHeight = 38.sp),
-    headlineLarge = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.ExtraBold, fontSize = 36.sp, lineHeight = 38.sp),
-    headlineMedium = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 32.sp),
-    headlineSmall = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.Bold, fontSize = 25.sp, lineHeight = 28.sp),
-    titleLarge = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 26.sp),
-    titleMedium = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
+    displaySmall = TextStyle(fontFamily = BarlowCondensed, fontWeight = FontWeight.SemiBold, fontSize = 40.sp, lineHeight = 40.sp),
+    headlineLarge = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp),
+    headlineMedium = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = 25.sp, lineHeight = 31.sp, letterSpacing = (-0.2).sp),
+    headlineSmall = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp),
+    titleLarge = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 24.sp),
+    titleMedium = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.Medium, fontSize = 17.sp, lineHeight = 22.sp),
     titleSmall = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp),
     bodyLarge = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.Normal, fontSize = 17.sp, lineHeight = 25.sp),
     bodyMedium = TextStyle(fontFamily = Barlow, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp),
@@ -127,12 +153,21 @@ private val AppTypography = Typography(
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(6.dp),
-    medium = RoundedCornerShape(10.dp),
-    large = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(18.dp),
     extraLarge = RoundedCornerShape(22.dp),
 )
 
 @Composable
-fun GuiaTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = Colors, typography = AppTypography, shapes = AppShapes, content = content)
+fun GuiaTheme(dark: Boolean, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, typography = AppTypography, shapes = AppShapes, content = content)
+}
+
+/** 0 = sistema, 1 = pelo horário, 2 = claro, 3 = escuro. */
+object ThemeMode {
+    const val SYSTEM = 0
+    const val BY_TIME = 1
+    const val LIGHT = 2
+    const val DARK = 3
+    val labels = listOf("Sistema", "Pelo horário", "Claro", "Escuro")
 }

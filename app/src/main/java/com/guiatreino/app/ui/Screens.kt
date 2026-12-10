@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -90,18 +91,11 @@ fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) {
                     Text(
                         if (tab == 0) "Exercícios" else "Minhas fichas",
-                        style = MaterialTheme.typography.displaySmall,
+                        style = MaterialTheme.typography.headlineLarge,
                         modifier = Modifier.weight(1f),
                     )
-                    if (tab == 0) {
-                        Text(
-                            "${guide.exercises.size}",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                     IconButton(onClick = { showCredits = true }) {
-                        Icon(Icons.Default.Info, contentDescription = "Sobre e créditos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Default.Settings, contentDescription = "Ajustes", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -130,21 +124,27 @@ fun HomeScreen(
                 item(key = "groups") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
-                            FilterChip(selected = group == null, onClick = { group = null }, label = { Text("Todos") })
+                            FilterChip(
+                                selected = group == null,
+                                onClick = { group = null },
+                                label = { Text("Todos") },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.onSurface,
+                                    selectedLabelColor = MaterialTheme.colorScheme.surface,
+                                ),
+                                border = null,
+                            )
                         }
                         items(guide.groups) { g ->
                             FilterChip(
                                 selected = group == g,
                                 onClick = { group = if (group == g) null else g },
                                 label = { Text(g) },
-                                leadingIcon = {
-                                    Box(
-                                        Modifier
-                                            .size(10.dp)
-                                            .clip(CircleShape)
-                                            .background(groupColor(g))
-                                    )
-                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.onSurface,
+                                    selectedLabelColor = MaterialTheme.colorScheme.surface,
+                                ),
+                                border = null,
                             )
                         }
                     }
@@ -160,17 +160,12 @@ fun HomeScreen(
                 }
                 byGroup.forEach { (g, list) ->
                     item(key = "g_$g") {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 14.dp, start = 2.dp)) {
-                            Box(
-                                Modifier
-                                    .size(12.dp)
-                                    .clip(CircleShape)
-                                    .background(groupColor(g))
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(g, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                            Text("${list.size}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                        Text(
+                            g,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 18.dp, start = 2.dp),
+                        )
                     }
                     items(list, key = { "e_${it.id}" }) { ex ->
                         ExerciseRow(number = null, exercise = ex, prescription = null, photo = photosOf(ex).firstOrNull()) {
@@ -203,31 +198,21 @@ fun HomeScreen(
             } else {
                 // ---------- Minhas fichas ----------
                 item(key = "fichas") {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         itemsIndexed(guide.fichas) { i, f ->
                             val isSel = i == fichaIndex
-                            val short = f.name.removePrefix("Treino ").trim()
-                            Column(
+                            Box(
                                 Modifier
-                                    .widthIn(min = 92.dp, max = 160.dp)
-                                    .clip(MaterialTheme.shapes.large)
-                                    .background(if (isSel) Plate.Yellow else MaterialTheme.colorScheme.surfaceContainer)
+                                    .clip(CircleShape)
+                                    .background(if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
                                     .clickable { onSelect(i) }
-                                    .padding(14.dp),
+                                    .padding(horizontal = 18.dp, vertical = 10.dp),
                             ) {
                                 Text(
-                                    short,
-                                    style = if (short.length <= 3) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleMedium,
+                                    f.name.removePrefix("Treino ").trim().ifBlank { f.name },
+                                    style = MaterialTheme.typography.titleMedium,
                                     color = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    f.focus.ifBlank { "${f.items.size} exercícios" },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (isSel) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
@@ -236,12 +221,9 @@ fun HomeScreen(
                 item(key = "title") {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp, start = 4.dp)) {
                         Column(Modifier.weight(1f)) {
-                            Text(ficha.name, style = MaterialTheme.typography.headlineMedium)
-                            if (ficha.focus.isNotBlank()) {
-                                Text(ficha.focus, style = MaterialTheme.typography.titleMedium)
-                            }
+                            Text(ficha.name, style = MaterialTheme.typography.headlineSmall)
                             Text(
-                                "${ficha.items.size} exercícios. Toque num deles para ver e editar as séries.",
+                                listOfNotNull(ficha.focus.takeIf { it.isNotBlank() }, "${ficha.items.size} exercícios").joinToString(", "),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -340,48 +322,27 @@ fun HomeScreen(
 private fun ExerciseRow(number: Int?, exercise: GuideExercise, prescription: String?, photo: Photo?, onClick: () -> Unit) {
     val thumb = photo ?: exercise.exampleModels.lastOrNull()?.let { Photo(it, null) }
     val isDrawing = photo == null && thumb != null
-    val color = groupColor(exercise.group)
-    Column {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .clickable(onClick = onClick)
-                .padding(vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (number != null) {
-                // A ordem na ficha é uma sequência de verdade
-                Text(
-                    "$number",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.width(30.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-            }
-            Box(
-                Modifier
-                    .width(4.dp)
-                    .height(64.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(color)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Thumb(thumb, 60.dp, drawing = isDrawing)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(exercise.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                if (prescription != null) seriesSummary(prescription) else exercise.group,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.width(10.dp))
-            Thumb(thumb, 64.dp, drawing = isDrawing)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(exercise.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(4.dp))
-                if (prescription != null) {
-                    MiniPlates(prescription)
-                } else {
-                    Text(exercise.group, style = MaterialTheme.typography.labelMedium, color = color)
-                }
-            }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = if (number != null) 50.dp else 14.dp))
+        if (number != null) {
+            Text("$number", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
+        }
     }
 }
 
@@ -558,19 +519,8 @@ fun ExerciseScreen(
             // ---- Nome do exercício e grupo ----
             item(key = "head") {
                 Column(Modifier.padding(top = 4.dp)) {
-                    Text(ex.name, style = MaterialTheme.typography.displaySmall)
-                    Spacer(Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier
-                                .width(22.dp)
-                                .height(5.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(groupColor(ex.group))
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(ex.group, style = MaterialTheme.typography.titleSmall, color = groupColor(ex.group))
-                    }
+                    Text(ex.name, style = MaterialTheme.typography.headlineLarge)
+                    Text(ex.group, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -595,7 +545,7 @@ fun ExerciseScreen(
                                 Modifier
                                     .size(64.dp)
                                     .clip(CircleShape)
-                                    .background(Plate.Yellow),
+                                    .background(MaterialTheme.colorScheme.primary),
                                 contentAlignment = Alignment.Center,
                             ) { Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary) }
                             Spacer(Modifier.height(10.dp))
@@ -674,7 +624,10 @@ fun ExerciseScreen(
             item(key = "video") {
                 Button(
                     onClick = { openVideo(context, ex.videoQuery) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.YouTube, contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -703,16 +656,13 @@ fun ExerciseScreen(
                 InfoCard(Icons.Default.FormatListNumbered, "Como fazer") {
                     ex.steps.forEachIndexed { i, step ->
                         Row(Modifier.padding(vertical = 6.dp)) {
-                            Box(
-                                Modifier
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .background(Plate.Yellow),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
-                            }
-                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                "${i + 1}",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.width(22.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
                             Text(step, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 3.dp))
                         }
                     }
@@ -789,26 +739,10 @@ private fun InfoCard(
     accent: Color = MaterialTheme.colorScheme.primary,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(accent.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp)) }
-                Spacer(Modifier.width(10.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium)
-            }
-            Spacer(Modifier.height(10.dp))
-            content()
-        }
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(8.dp))
+        content()
     }
 }
 
@@ -900,18 +834,51 @@ private fun ExampleCard(frames: List<String>) {
 /** Créditos das ilustrações (exigidos pela licença CC BY-SA 4.0). */
 @Composable
 fun CreditsDialog(onDismiss: () -> Unit) {
+    val theme = LocalThemeChoice.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Sobre e créditos") },
+        title = { Text("Ajustes") },
         text = {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+            Text("Aparência", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(6.dp))
+            ThemeMode.labels.forEachIndexed { i, label ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable { theme.onChange(i) }
+                        .padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = theme.mode == i, onClick = { theme.onChange(i) })
+                    Column {
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                        val hint = when (i) {
+                            ThemeMode.SYSTEM -> "Segue o modo escuro do Android"
+                            ThemeMode.BY_TIME -> "Claro das 6h às 18h, escuro à noite"
+                            else -> null
+                        }
+                        if (hint != null) {
+                            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Text("Créditos", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(6.dp))
             Text(
                 "Guia do Treino – orientações gerais; confirme a execução com seu professor.\n\n" +
                     "Ilustrações dos exercícios: Everkinetic (everkinetic.com, de Greg Priday), " +
                     "via github.com/everkinetic/data, sob a licença Creative Commons " +
                     "Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0). As imagens foram convertidas " +
                     "para tons de cinza e reduzidas, e continuam sob a mesma licença.\n\n" +
-                    "Fotos dos aparelhos: tiradas por você."
+                    "Fotos dos aparelhos: tiradas por você.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Fechar") } },
     )
@@ -919,15 +886,14 @@ fun CreditsDialog(onDismiss: () -> Unit) {
 
 @Composable
 private fun PhotoSourceButton(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
-    FilledTonalButton(
-        onClick = onClick,
-        modifier = modifier.height(64.dp),
-        shape = MaterialTheme.shapes.medium,
-        contentPadding = PaddingValues(4.dp),
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, contentDescription = null)
-            Text(label, style = MaterialTheme.typography.labelMedium)
-        }
+    TextButton(onClick = onClick, modifier = modifier) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
+
+/** Escolha de tema disponível em qualquer tela. */
+class ThemeChoice(val mode: Int, val onChange: (Int) -> Unit)
+
+val LocalThemeChoice = androidx.compose.runtime.staticCompositionLocalOf { ThemeChoice(ThemeMode.SYSTEM) {} }

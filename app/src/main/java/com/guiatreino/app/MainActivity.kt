@@ -20,7 +20,16 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import com.guiatreino.app.ui.LocalThemeChoice
+import com.guiatreino.app.ui.ThemeChoice
+import com.guiatreino.app.ui.ThemeMode
+import kotlinx.coroutines.delay
+import java.time.LocalTime
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -59,7 +68,34 @@ class MainActivity : ComponentActivity() {
         val settings = Settings(applicationContext)
 
         setContent {
-            GuiaTheme {
+            // Tema: sistema, pelo horário, claro ou escuro
+            var themeMode by remember { mutableIntStateOf(settings.themeMode) }
+            val systemDark = isSystemInDarkTheme()
+            var hour by remember { mutableIntStateOf(LocalTime.now().hour) }
+            LaunchedEffect(themeMode) {
+                while (themeMode == ThemeMode.BY_TIME) {
+                    hour = LocalTime.now().hour
+                    delay(60_000)
+                }
+            }
+            val dark = when (themeMode) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+                ThemeMode.BY_TIME -> hour !in 6..17
+                else -> systemDark
+            }
+            DisposableEffect(dark) {
+                val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
+                else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose { }
+            }
+            val themeChoice = ThemeChoice(themeMode) {
+                themeMode = it
+                settings.themeMode = it
+            }
+            CompositionLocalProvider(LocalThemeChoice provides themeChoice) {
+            GuiaTheme(dark = dark) {
                 val nav = rememberNavController()
                 val scope = rememberCoroutineScope()
                 val guide by library.guide.collectAsStateWithLifecycle()
@@ -222,6 +258,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+            }
             }
         }
     }
